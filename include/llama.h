@@ -983,6 +983,21 @@ extern "C" {
     // Set abort callback
     LLAMA_API void llama_set_abort_callback(struct llama_context * ctx, ggml_abort_callback abort_callback, void * abort_callback_data);
 
+    //
+    // Hooks (experimental)
+    //
+    // A hook that is invoked during graph build at key tensor creation points.
+    // The callback is called frequently; keep it lightweight.
+    // name: short op/tensor identifier (e.g., "Qcur", "ffn_out"); il: layer index or -1.
+    // NOTE: This is an observation hook; do not mutate tensors inside the callback.
+    typedef void (*llama_tensor_hook)(struct ggml_tensor * tensor, const char * name, int32_t il, void * user_data);
+
+    // Register a tensor hook; returns a positive id on success, < 0 on error.
+    LLAMA_API int32_t llama_hook_add(struct llama_context * ctx, llama_tensor_hook hook, void * user_data);
+
+    // Remove a previously registered hook by id; returns true on success.
+    LLAMA_API bool    llama_hook_remove(struct llama_context * ctx, int32_t id);
+
     // Wait until all computations are finished
     // This is automatically done when using one of the functions below to obtain the computation results
     // and is not necessary to call it explicitly in most cases

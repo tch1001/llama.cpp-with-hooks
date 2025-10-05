@@ -1397,6 +1397,14 @@ llm_graph_cb llama_context::graph_get_cb() const {
             }
         }
 
+        // invoke user hooks (observation only)
+        // note: hooks are immutable during callback; registration/removal occurs outside compute
+        for (const auto & h : hooks) {
+            if (h.fn) {
+                h.fn(cur, name, il, h.user_data);
+            }
+        }
+
         // norm may be automatically assigned to the backend of the previous layer, increasing data transfer between backends
         // FIXME: fix in ggml_backend_sched
         const bool full_offload = model.params.n_gpu_layers > (int) model.hparams.n_layer;
@@ -2340,6 +2348,33 @@ float * llama_get_embeddings_ith(llama_context * ctx, int32_t i) {
     ctx->synchronize();
 
     return ctx->get_embeddings_ith(i);
+}
+
+int32_t llama_context::hook_add(llama_tensor_hook hook, void * user_data) {
+    if (hook == nullptr) {
+        return -1;
+    }
+    int32_t id = next_hook_id++;
+    hooks.push_back({id, hook, user_data});
+    return id;
+}
+
+bool llama_context::hook_remove(int32_t id) {
+    for (auto it = hooks.begin(); it != hooks.end(); ++it) {
+        if (it->id == id) {
+            hooks.erase(it);
+            return true;
+        }
+    }
+    return false;
+}
+
+int32_t llama_hook_add(llama_context * ctx, llama_tensor_hook hook, void * user_data) {
+    return ctx->hook_add(hook, user_data);
+}
+
+bool llama_hook_remove(llama_context * ctx, int32_t id) {
+    return ctx->hook_remove(id);
 }
 
 float * llama_get_embeddings_seq(llama_context * ctx, llama_seq_id seq_id) {

@@ -1,0 +1,999 @@
+ggml_debug:                 inp_embd = (f32)   GET_ROWS(token_embd.weight{4096, 128256, 1, 1}, leaf_2{6, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                   norm-0 = (f32)   RMS_NORM(inp_embd{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              attn_norm-0 = (f32)        MUL(norm-0{4096, 6, 1, 1}, blk.0.attn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                   Qcur-0 = (f32)    MUL_MAT(kbl.0.attn_q.weight{4096, 4096, 1, 1}, attn_norm-0{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:        Qcur-0 (reshaped) = (f32)    RESHAPE(Qcur-0{4096, 6, 1, 1}, }) = {128, 32, 6, 1}
+ggml_debug:                   Qcur-0 = (f32)       ROPE(Qcur-0 (reshaped){128, 32, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 32, 6, 1}
+ggml_debug:                   Kcur-0 = (f32)    MUL_MAT(blk.0.attn_k.weight{4096, 1024, 1, 1}, attn_norm-0{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:        Kcur-0 (reshaped) = (f32)    RESHAPE(Kcur-0{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:                   Kcur-0 = (f32)       ROPE(Kcur-0 (reshaped){128, 8, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 8, 6, 1}
+ggml_debug:                   Vcur-0 = (f32)    MUL_MAT(blk.0.attn_v.weight{4096, 1024, 1, 1}, attn_norm-0{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:                   Vcur-0 = (f32)    RESHAPE(Vcur-0{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:            Kcur-0 (view) = (f32)       VIEW(Kcur-0{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:        cache_k_l0 (view) = (f16)   SET_ROWS(Kcur-0 (view){1024, 6, 1, 1}, leaf_8{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:            Vcur-0 (view) = (f32)       VIEW(Vcur-0{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:        cache_v_l0 (view) = (f16)   SET_ROWS(Vcur-0 (view){1024, 6, 1, 1}, leaf_10{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:            Qcur-0 (view) = (f32)       VIEW(Qcur-0{128, 32, 6, 1}, }) = {128, 32, 6, 1}
+ggml_debug: Qcur-0 (view) (permuted) = (f32)    PERMUTE(Qcur-0 (view){128, 32, 6, 1}, }) = {128, 6, 32, 1}
+ggml_debug:        cache_k_l0 (view) = (f16)       VIEW(cache_k_l0{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_k_l0 (view) (permuted) = (f16)    PERMUTE(cache_k_l0 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:        cache_v_l0 (view) = (f16)       VIEW(cache_v_l0{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_v_l0 (view) (permuted) = (f16)    PERMUTE(cache_v_l0 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:                   (copy) = (f16)        CPY(leaf_12{256, 64, 1, 1},  (copy){256, 64, 1, 1}}) = {256, 64, 1, 1}
+ggml_debug:              __fattn__-0 = (f32) FLASH_ATTN_EXT(Qcur-0 (view) (permuted){128, 6, 32, 1}, cache_k_l0 (view) (permuted){128, 256, 8, 1}}) = {128, 32, 6, 1}
+ggml_debug:                kqv_out-0 = (f32)    RESHAPE(__fattn__-0{128, 32, 6, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:               attn_out-0 = (f32)    MUL_MAT(blk.0.attn_output.weight{4096, 4096, 1, 1}, kqv_out-0{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                ffn_inp-0 = (f32)        ADD(attn_out-0{4096, 6, 1, 1}, inp_embd{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                   norm-0 = (f32)   RMS_NORM(ffn_inp-0{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:               ffn_norm-0 = (f32)        MUL(norm-0{4096, 6, 1, 1}, blk.0.ffn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:               ffn_gate-0 = (f32)    MUL_MAT(blk.0.ffn_gate.weight{4096, 14336, 1, 1}, ffn_norm-0{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:                 ffn_up-0 = (f32)    MUL_MAT(blk.0.ffn_up.weight{4096, 14336, 1, 1}, ffn_norm-0{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:             ffn_swiglu-0 = (f32)     SWIGLU(ffn_gate-0{14336, 6, 1, 1}, ffn_up-0{14336, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:                ffn_out-0 = (f32)    MUL_MAT(blk.0.ffn_down.weight{14336, 4096, 1, 1}, ffn_swiglu-0{14336, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  l_out-0 = (f32)        ADD(ffn_out-0{4096, 6, 1, 1}, ffn_inp-0{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                   norm-1 = (f32)   RMS_NORM(l_out-0{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              attn_norm-1 = (f32)        MUL(norm-1{4096, 6, 1, 1}, blk.1.attn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                   Qcur-1 = (f32)    MUL_MAT(blk.1.attn_q.weight{4096, 4096, 1, 1}, attn_norm-1{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:        Qcur-1 (reshaped) = (f32)    RESHAPE(Qcur-1{4096, 6, 1, 1}, }) = {128, 32, 6, 1}
+ggml_debug:                   Qcur-1 = (f32)       ROPE(Qcur-1 (reshaped){128, 32, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 32, 6, 1}
+ggml_debug:                   Kcur-1 = (f32)    MUL_MAT(blk.1.attn_k.weight{4096, 1024, 1, 1}, attn_norm-1{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:        Kcur-1 (reshaped) = (f32)    RESHAPE(Kcur-1{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:                   Kcur-1 = (f32)       ROPE(Kcur-1 (reshaped){128, 8, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 8, 6, 1}
+ggml_debug:                   Vcur-1 = (f32)    MUL_MAT(blk.1.attn_v.weight{4096, 1024, 1, 1}, attn_norm-1{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:                   Vcur-1 = (f32)    RESHAPE(Vcur-1{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:            Kcur-1 (view) = (f32)       VIEW(Kcur-1{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:        cache_k_l1 (view) = (f16)   SET_ROWS(Kcur-1 (view){1024, 6, 1, 1}, leaf_8{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:            Vcur-1 (view) = (f32)       VIEW(Vcur-1{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:        cache_v_l1 (view) = (f16)   SET_ROWS(Vcur-1 (view){1024, 6, 1, 1}, leaf_10{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:            Qcur-1 (view) = (f32)       VIEW(Qcur-1{128, 32, 6, 1}, }) = {128, 32, 6, 1}
+ggml_debug: Qcur-1 (view) (permuted) = (f32)    PERMUTE(Qcur-1 (view){128, 32, 6, 1}, }) = {128, 6, 32, 1}
+ggml_debug:        cache_k_l1 (view) = (f16)       VIEW(cache_k_l1{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_k_l1 (view) (permuted) = (f16)    PERMUTE(cache_k_l1 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:        cache_v_l1 (view) = (f16)       VIEW(cache_v_l1{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_v_l1 (view) (permuted) = (f16)    PERMUTE(cache_v_l1 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:              __fattn__-1 = (f32) FLASH_ATTN_EXT(Qcur-1 (view) (permuted){128, 6, 32, 1}, cache_k_l1 (view) (permuted){128, 256, 8, 1}}) = {128, 32, 6, 1}
+ggml_debug:                kqv_out-1 = (f32)    RESHAPE(__fattn__-1{128, 32, 6, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:               attn_out-1 = (f32)    MUL_MAT(blk.1.attn_output.weight{4096, 4096, 1, 1}, kqv_out-1{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                ffn_inp-1 = (f32)        ADD(attn_out-1{4096, 6, 1, 1}, l_out-0{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                   norm-1 = (f32)   RMS_NORM(ffn_inp-1{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:               ffn_norm-1 = (f32)        MUL(norm-1{4096, 6, 1, 1}, blk.1.ffn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:               ffn_gate-1 = (f32)    MUL_MAT(blk.1.ffn_gate.weight{4096, 14336, 1, 1}, ffn_norm-1{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:                 ffn_up-1 = (f32)    MUL_MAT(blk.1.ffn_up.weight{4096, 14336, 1, 1}, ffn_norm-1{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:             ffn_swiglu-1 = (f32)     SWIGLU(ffn_gate-1{14336, 6, 1, 1}, ffn_up-1{14336, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:                ffn_out-1 = (f32)    MUL_MAT(blk.1.ffn_down.weight{14336, 4096, 1, 1}, ffn_swiglu-1{14336, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  l_out-1 = (f32)        ADD(ffn_out-1{4096, 6, 1, 1}, ffn_inp-1{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                   norm-2 = (f32)   RMS_NORM(l_out-1{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              attn_norm-2 = (f32)        MUL(norm-2{4096, 6, 1, 1}, blk.2.attn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                   Qcur-2 = (f32)    MUL_MAT(blk.2.attn_q.weight{4096, 4096, 1, 1}, attn_norm-2{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:        Qcur-2 (reshaped) = (f32)    RESHAPE(Qcur-2{4096, 6, 1, 1}, }) = {128, 32, 6, 1}
+ggml_debug:                   Qcur-2 = (f32)       ROPE(Qcur-2 (reshaped){128, 32, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 32, 6, 1}
+ggml_debug:                   Kcur-2 = (f32)    MUL_MAT(blk.2.attn_k.weight{4096, 1024, 1, 1}, attn_norm-2{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:        Kcur-2 (reshaped) = (f32)    RESHAPE(Kcur-2{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:                   Kcur-2 = (f32)       ROPE(Kcur-2 (reshaped){128, 8, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 8, 6, 1}
+ggml_debug:                   Vcur-2 = (f32)    MUL_MAT(blk.2.attn_v.weight{4096, 1024, 1, 1}, attn_norm-2{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:                   Vcur-2 = (f32)    RESHAPE(Vcur-2{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:            Kcur-2 (view) = (f32)       VIEW(Kcur-2{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:        cache_k_l2 (view) = (f16)   SET_ROWS(Kcur-2 (view){1024, 6, 1, 1}, leaf_8{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:            Vcur-2 (view) = (f32)       VIEW(Vcur-2{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:        cache_v_l2 (view) = (f16)   SET_ROWS(Vcur-2 (view){1024, 6, 1, 1}, leaf_10{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:            Qcur-2 (view) = (f32)       VIEW(Qcur-2{128, 32, 6, 1}, }) = {128, 32, 6, 1}
+ggml_debug: Qcur-2 (view) (permuted) = (f32)    PERMUTE(Qcur-2 (view){128, 32, 6, 1}, }) = {128, 6, 32, 1}
+ggml_debug:        cache_k_l2 (view) = (f16)       VIEW(cache_k_l2{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_k_l2 (view) (permuted) = (f16)    PERMUTE(cache_k_l2 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:        cache_v_l2 (view) = (f16)       VIEW(cache_v_l2{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_v_l2 (view) (permuted) = (f16)    PERMUTE(cache_v_l2 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:              __fattn__-2 = (f32) FLASH_ATTN_EXT(Qcur-2 (view) (permuted){128, 6, 32, 1}, cache_k_l2 (view) (permuted){128, 256, 8, 1}}) = {128, 32, 6, 1}
+ggml_debug:                kqv_out-2 = (f32)    RESHAPE(__fattn__-2{128, 32, 6, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:               attn_out-2 = (f32)    MUL_MAT(blk.2.attn_output.weight{4096, 4096, 1, 1}, kqv_out-2{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                ffn_inp-2 = (f32)        ADD(attn_out-2{4096, 6, 1, 1}, l_out-1{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                   norm-2 = (f32)   RMS_NORM(ffn_inp-2{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:               ffn_norm-2 = (f32)        MUL(norm-2{4096, 6, 1, 1}, blk.2.ffn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:               ffn_gate-2 = (f32)    MUL_MAT(blk.2.ffn_gate.weight{4096, 14336, 1, 1}, ffn_norm-2{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:                 ffn_up-2 = (f32)    MUL_MAT(blk.2.ffn_up.weight{4096, 14336, 1, 1}, ffn_norm-2{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:             ffn_swiglu-2 = (f32)     SWIGLU(ffn_gate-2{14336, 6, 1, 1}, ffn_up-2{14336, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:                ffn_out-2 = (f32)    MUL_MAT(blk.2.ffn_down.weight{14336, 4096, 1, 1}, ffn_swiglu-2{14336, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  l_out-2 = (f32)        ADD(ffn_out-2{4096, 6, 1, 1}, ffn_inp-2{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                   norm-3 = (f32)   RMS_NORM(l_out-2{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              attn_norm-3 = (f32)        MUL(norm-3{4096, 6, 1, 1}, blk.3.attn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                   Qcur-3 = (f32)    MUL_MAT(blk.3.attn_q.weight{4096, 4096, 1, 1}, attn_norm-3{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:        Qcur-3 (reshaped) = (f32)    RESHAPE(Qcur-3{4096, 6, 1, 1}, }) = {128, 32, 6, 1}
+ggml_debug:                   Qcur-3 = (f32)       ROPE(Qcur-3 (reshaped){128, 32, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 32, 6, 1}
+ggml_debug:                   Kcur-3 = (f32)    MUL_MAT(blk.3.attn_k.weight{4096, 1024, 1, 1}, attn_norm-3{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:        Kcur-3 (reshaped) = (f32)    RESHAPE(Kcur-3{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:                   Kcur-3 = (f32)       ROPE(Kcur-3 (reshaped){128, 8, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 8, 6, 1}
+ggml_debug:                   Vcur-3 = (f32)    MUL_MAT(blk.3.attn_v.weight{4096, 1024, 1, 1}, attn_norm-3{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:                   Vcur-3 = (f32)    RESHAPE(Vcur-3{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:            Kcur-3 (view) = (f32)       VIEW(Kcur-3{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:        cache_k_l3 (view) = (f16)   SET_ROWS(Kcur-3 (view){1024, 6, 1, 1}, leaf_8{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:            Vcur-3 (view) = (f32)       VIEW(Vcur-3{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:        cache_v_l3 (view) = (f16)   SET_ROWS(Vcur-3 (view){1024, 6, 1, 1}, leaf_10{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:            Qcur-3 (view) = (f32)       VIEW(Qcur-3{128, 32, 6, 1}, }) = {128, 32, 6, 1}
+ggml_debug: Qcur-3 (view) (permuted) = (f32)    PERMUTE(Qcur-3 (view){128, 32, 6, 1}, }) = {128, 6, 32, 1}
+ggml_debug:        cache_k_l3 (view) = (f16)       VIEW(cache_k_l3{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_k_l3 (view) (permuted) = (f16)    PERMUTE(cache_k_l3 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:        cache_v_l3 (view) = (f16)       VIEW(cache_v_l3{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_v_l3 (view) (permuted) = (f16)    PERMUTE(cache_v_l3 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:              __fattn__-3 = (f32) FLASH_ATTN_EXT(Qcur-3 (view) (permuted){128, 6, 32, 1}, cache_k_l3 (view) (permuted){128, 256, 8, 1}}) = {128, 32, 6, 1}
+ggml_debug:                kqv_out-3 = (f32)    RESHAPE(__fattn__-3{128, 32, 6, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:               attn_out-3 = (f32)    MUL_MAT(blk.3.attn_output.weight{4096, 4096, 1, 1}, kqv_out-3{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                ffn_inp-3 = (f32)        ADD(attn_out-3{4096, 6, 1, 1}, l_out-2{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                   norm-3 = (f32)   RMS_NORM(ffn_inp-3{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:               ffn_norm-3 = (f32)        MUL(norm-3{4096, 6, 1, 1}, blk.3.ffn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:               ffn_gate-3 = (f32)    MUL_MAT(blk.3.ffn_gate.weight{4096, 14336, 1, 1}, ffn_norm-3{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:                 ffn_up-3 = (f32)    MUL_MAT(blk.3.ffn_up.weight{4096, 14336, 1, 1}, ffn_norm-3{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:             ffn_swiglu-3 = (f32)     SWIGLU(ffn_gate-3{14336, 6, 1, 1}, ffn_up-3{14336, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:                ffn_out-3 = (f32)    MUL_MAT(blk.3.ffn_down.weight{14336, 4096, 1, 1}, ffn_swiglu-3{14336, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  l_out-3 = (f32)        ADD(ffn_out-3{4096, 6, 1, 1}, ffn_inp-3{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                   norm-4 = (f32)   RMS_NORM(l_out-3{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              attn_norm-4 = (f32)        MUL(norm-4{4096, 6, 1, 1}, blk.4.attn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                   Qcur-4 = (f32)    MUL_MAT(blk.4.attn_q.weight{4096, 4096, 1, 1}, attn_norm-4{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:        Qcur-4 (reshaped) = (f32)    RESHAPE(Qcur-4{4096, 6, 1, 1}, }) = {128, 32, 6, 1}
+ggml_debug:                   Qcur-4 = (f32)       ROPE(Qcur-4 (reshaped){128, 32, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 32, 6, 1}
+ggml_debug:                   Kcur-4 = (f32)    MUL_MAT(blk.4.attn_k.weight{4096, 1024, 1, 1}, attn_norm-4{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:        Kcur-4 (reshaped) = (f32)    RESHAPE(Kcur-4{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:                   Kcur-4 = (f32)       ROPE(Kcur-4 (reshaped){128, 8, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 8, 6, 1}
+ggml_debug:                   Vcur-4 = (f32)    MUL_MAT(blk.4.attn_v.weight{4096, 1024, 1, 1}, attn_norm-4{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:                   Vcur-4 = (f32)    RESHAPE(Vcur-4{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:            Kcur-4 (view) = (f32)       VIEW(Kcur-4{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:        cache_k_l4 (view) = (f16)   SET_ROWS(Kcur-4 (view){1024, 6, 1, 1}, leaf_8{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:            Vcur-4 (view) = (f32)       VIEW(Vcur-4{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:        cache_v_l4 (view) = (f16)   SET_ROWS(Vcur-4 (view){1024, 6, 1, 1}, leaf_10{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:            Qcur-4 (view) = (f32)       VIEW(Qcur-4{128, 32, 6, 1}, }) = {128, 32, 6, 1}
+ggml_debug: Qcur-4 (view) (permuted) = (f32)    PERMUTE(Qcur-4 (view){128, 32, 6, 1}, }) = {128, 6, 32, 1}
+ggml_debug:        cache_k_l4 (view) = (f16)       VIEW(cache_k_l4{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_k_l4 (view) (permuted) = (f16)    PERMUTE(cache_k_l4 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:        cache_v_l4 (view) = (f16)       VIEW(cache_v_l4{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_v_l4 (view) (permuted) = (f16)    PERMUTE(cache_v_l4 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:              __fattn__-4 = (f32) FLASH_ATTN_EXT(Qcur-4 (view) (permuted){128, 6, 32, 1}, cache_k_l4 (view) (permuted){128, 256, 8, 1}}) = {128, 32, 6, 1}
+ggml_debug:                kqv_out-4 = (f32)    RESHAPE(__fattn__-4{128, 32, 6, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:               attn_out-4 = (f32)    MUL_MAT(blk.4.attn_output.weight{4096, 4096, 1, 1}, kqv_out-4{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                ffn_inp-4 = (f32)        ADD(attn_out-4{4096, 6, 1, 1}, l_out-3{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                   norm-4 = (f32)   RMS_NORM(ffn_inp-4{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:               ffn_norm-4 = (f32)        MUL(norm-4{4096, 6, 1, 1}, blk.4.ffn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:               ffn_gate-4 = (f32)    MUL_MAT(blk.4.ffn_gate.weight{4096, 14336, 1, 1}, ffn_norm-4{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:                 ffn_up-4 = (f32)    MUL_MAT(blk.4.ffn_up.weight{4096, 14336, 1, 1}, ffn_norm-4{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:             ffn_swiglu-4 = (f32)     SWIGLU(ffn_gate-4{14336, 6, 1, 1}, ffn_up-4{14336, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:                ffn_out-4 = (f32)    MUL_MAT(blk.4.ffn_down.weight{14336, 4096, 1, 1}, ffn_swiglu-4{14336, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  l_out-4 = (f32)        ADD(ffn_out-4{4096, 6, 1, 1}, ffn_inp-4{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                   norm-5 = (f32)   RMS_NORM(l_out-4{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              attn_norm-5 = (f32)        MUL(norm-5{4096, 6, 1, 1}, blk.5.attn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                   Qcur-5 = (f32)    MUL_MAT(blk.5.attn_q.weight{4096, 4096, 1, 1}, attn_norm-5{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:        Qcur-5 (reshaped) = (f32)    RESHAPE(Qcur-5{4096, 6, 1, 1}, }) = {128, 32, 6, 1}
+ggml_debug:                   Qcur-5 = (f32)       ROPE(Qcur-5 (reshaped){128, 32, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 32, 6, 1}
+ggml_debug:                   Kcur-5 = (f32)    MUL_MAT(blk.5.attn_k.weight{4096, 1024, 1, 1}, attn_norm-5{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:        Kcur-5 (reshaped) = (f32)    RESHAPE(Kcur-5{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:                   Kcur-5 = (f32)       ROPE(Kcur-5 (reshaped){128, 8, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 8, 6, 1}
+ggml_debug:                   Vcur-5 = (f32)    MUL_MAT(blk.5.attn_v.weight{4096, 1024, 1, 1}, attn_norm-5{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:                   Vcur-5 = (f32)    RESHAPE(Vcur-5{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:            Kcur-5 (view) = (f32)       VIEW(Kcur-5{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:        cache_k_l5 (view) = (f16)   SET_ROWS(Kcur-5 (view){1024, 6, 1, 1}, leaf_8{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:            Vcur-5 (view) = (f32)       VIEW(Vcur-5{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:        cache_v_l5 (view) = (f16)   SET_ROWS(Vcur-5 (view){1024, 6, 1, 1}, leaf_10{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:            Qcur-5 (view) = (f32)       VIEW(Qcur-5{128, 32, 6, 1}, }) = {128, 32, 6, 1}
+ggml_debug: Qcur-5 (view) (permuted) = (f32)    PERMUTE(Qcur-5 (view){128, 32, 6, 1}, }) = {128, 6, 32, 1}
+ggml_debug:        cache_k_l5 (view) = (f16)       VIEW(cache_k_l5{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_k_l5 (view) (permuted) = (f16)    PERMUTE(cache_k_l5 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:        cache_v_l5 (view) = (f16)       VIEW(cache_v_l5{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_v_l5 (view) (permuted) = (f16)    PERMUTE(cache_v_l5 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:              __fattn__-5 = (f32) FLASH_ATTN_EXT(Qcur-5 (view) (permuted){128, 6, 32, 1}, cache_k_l5 (view) (permuted){128, 256, 8, 1}}) = {128, 32, 6, 1}
+ggml_debug:                kqv_out-5 = (f32)    RESHAPE(__fattn__-5{128, 32, 6, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:               attn_out-5 = (f32)    MUL_MAT(blk.5.attn_output.weight{4096, 4096, 1, 1}, kqv_out-5{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                ffn_inp-5 = (f32)        ADD(attn_out-5{4096, 6, 1, 1}, l_out-4{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                   norm-5 = (f32)   RMS_NORM(ffn_inp-5{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:               ffn_norm-5 = (f32)        MUL(norm-5{4096, 6, 1, 1}, blk.5.ffn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:               ffn_gate-5 = (f32)    MUL_MAT(blk.5.ffn_gate.weight{4096, 14336, 1, 1}, ffn_norm-5{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:                 ffn_up-5 = (f32)    MUL_MAT(blk.5.ffn_up.weight{4096, 14336, 1, 1}, ffn_norm-5{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:             ffn_swiglu-5 = (f32)     SWIGLU(ffn_gate-5{14336, 6, 1, 1}, ffn_up-5{14336, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:                ffn_out-5 = (f32)    MUL_MAT(blk.5.ffn_down.weight{14336, 4096, 1, 1}, ffn_swiglu-5{14336, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  l_out-5 = (f32)        ADD(ffn_out-5{4096, 6, 1, 1}, ffn_inp-5{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                   norm-6 = (f32)   RMS_NORM(l_out-5{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              attn_norm-6 = (f32)        MUL(norm-6{4096, 6, 1, 1}, blk.6.attn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                   Qcur-6 = (f32)    MUL_MAT(blk.6.attn_q.weight{4096, 4096, 1, 1}, attn_norm-6{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:        Qcur-6 (reshaped) = (f32)    RESHAPE(Qcur-6{4096, 6, 1, 1}, }) = {128, 32, 6, 1}
+ggml_debug:                   Qcur-6 = (f32)       ROPE(Qcur-6 (reshaped){128, 32, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 32, 6, 1}
+ggml_debug:                   Kcur-6 = (f32)    MUL_MAT(blk.6.attn_k.weight{4096, 1024, 1, 1}, attn_norm-6{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:        Kcur-6 (reshaped) = (f32)    RESHAPE(Kcur-6{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:                   Kcur-6 = (f32)       ROPE(Kcur-6 (reshaped){128, 8, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 8, 6, 1}
+ggml_debug:                   Vcur-6 = (f32)    MUL_MAT(blk.6.attn_v.weight{4096, 1024, 1, 1}, attn_norm-6{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:                   Vcur-6 = (f32)    RESHAPE(Vcur-6{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:            Kcur-6 (view) = (f32)       VIEW(Kcur-6{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:        cache_k_l6 (view) = (f16)   SET_ROWS(Kcur-6 (view){1024, 6, 1, 1}, leaf_8{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:            Vcur-6 (view) = (f32)       VIEW(Vcur-6{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:        cache_v_l6 (view) = (f16)   SET_ROWS(Vcur-6 (view){1024, 6, 1, 1}, leaf_10{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:            Qcur-6 (view) = (f32)       VIEW(Qcur-6{128, 32, 6, 1}, }) = {128, 32, 6, 1}
+ggml_debug: Qcur-6 (view) (permuted) = (f32)    PERMUTE(Qcur-6 (view){128, 32, 6, 1}, }) = {128, 6, 32, 1}
+ggml_debug:        cache_k_l6 (view) = (f16)       VIEW(cache_k_l6{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_k_l6 (view) (permuted) = (f16)    PERMUTE(cache_k_l6 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:        cache_v_l6 (view) = (f16)       VIEW(cache_v_l6{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_v_l6 (view) (permuted) = (f16)    PERMUTE(cache_v_l6 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:              __fattn__-6 = (f32) FLASH_ATTN_EXT(Qcur-6 (view) (permuted){128, 6, 32, 1}, cache_k_l6 (view) (permuted){128, 256, 8, 1}}) = {128, 32, 6, 1}
+ggml_debug:                kqv_out-6 = (f32)    RESHAPE(__fattn__-6{128, 32, 6, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:               attn_out-6 = (f32)    MUL_MAT(blk.6.attn_output.weight{4096, 4096, 1, 1}, kqv_out-6{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                ffn_inp-6 = (f32)        ADD(attn_out-6{4096, 6, 1, 1}, l_out-5{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                   norm-6 = (f32)   RMS_NORM(ffn_inp-6{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:               ffn_norm-6 = (f32)        MUL(norm-6{4096, 6, 1, 1}, blk.6.ffn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:               ffn_gate-6 = (f32)    MUL_MAT(blk.6.ffn_gate.weight{4096, 14336, 1, 1}, ffn_norm-6{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:                 ffn_up-6 = (f32)    MUL_MAT(blk.6.ffn_up.weight{4096, 14336, 1, 1}, ffn_norm-6{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:             ffn_swiglu-6 = (f32)     SWIGLU(ffn_gate-6{14336, 6, 1, 1}, ffn_up-6{14336, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:                ffn_out-6 = (f32)    MUL_MAT(blk.6.ffn_down.weight{14336, 4096, 1, 1}, ffn_swiglu-6{14336, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  l_out-6 = (f32)        ADD(ffn_out-6{4096, 6, 1, 1}, ffn_inp-6{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                   norm-7 = (f32)   RMS_NORM(l_out-6{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              attn_norm-7 = (f32)        MUL(norm-7{4096, 6, 1, 1}, blk.7.attn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                   Qcur-7 = (f32)    MUL_MAT(blk.7.attn_q.weight{4096, 4096, 1, 1}, attn_norm-7{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:        Qcur-7 (reshaped) = (f32)    RESHAPE(Qcur-7{4096, 6, 1, 1}, }) = {128, 32, 6, 1}
+ggml_debug:                   Qcur-7 = (f32)       ROPE(Qcur-7 (reshaped){128, 32, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 32, 6, 1}
+ggml_debug:                   Kcur-7 = (f32)    MUL_MAT(blk.7.attn_k.weight{4096, 1024, 1, 1}, attn_norm-7{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:        Kcur-7 (reshaped) = (f32)    RESHAPE(Kcur-7{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:                   Kcur-7 = (f32)       ROPE(Kcur-7 (reshaped){128, 8, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 8, 6, 1}
+ggml_debug:                   Vcur-7 = (f32)    MUL_MAT(blk.7.attn_v.weight{4096, 1024, 1, 1}, attn_norm-7{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:                   Vcur-7 = (f32)    RESHAPE(Vcur-7{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:            Kcur-7 (view) = (f32)       VIEW(Kcur-7{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:        cache_k_l7 (view) = (f16)   SET_ROWS(Kcur-7 (view){1024, 6, 1, 1}, leaf_8{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:            Vcur-7 (view) = (f32)       VIEW(Vcur-7{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:        cache_v_l7 (view) = (f16)   SET_ROWS(Vcur-7 (view){1024, 6, 1, 1}, leaf_10{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:            Qcur-7 (view) = (f32)       VIEW(Qcur-7{128, 32, 6, 1}, }) = {128, 32, 6, 1}
+ggml_debug: Qcur-7 (view) (permuted) = (f32)    PERMUTE(Qcur-7 (view){128, 32, 6, 1}, }) = {128, 6, 32, 1}
+ggml_debug:        cache_k_l7 (view) = (f16)       VIEW(cache_k_l7{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_k_l7 (view) (permuted) = (f16)    PERMUTE(cache_k_l7 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:        cache_v_l7 (view) = (f16)       VIEW(cache_v_l7{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_v_l7 (view) (permuted) = (f16)    PERMUTE(cache_v_l7 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:              __fattn__-7 = (f32) FLASH_ATTN_EXT(Qcur-7 (view) (permuted){128, 6, 32, 1}, cache_k_l7 (view) (permuted){128, 256, 8, 1}}) = {128, 32, 6, 1}
+ggml_debug:                kqv_out-7 = (f32)    RESHAPE(__fattn__-7{128, 32, 6, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:               attn_out-7 = (f32)    MUL_MAT(blk.7.attn_output.weight{4096, 4096, 1, 1}, kqv_out-7{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                ffn_inp-7 = (f32)        ADD(attn_out-7{4096, 6, 1, 1}, l_out-6{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                   norm-7 = (f32)   RMS_NORM(ffn_inp-7{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:               ffn_norm-7 = (f32)        MUL(norm-7{4096, 6, 1, 1}, blk.7.ffn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:               ffn_gate-7 = (f32)    MUL_MAT(blk.7.ffn_gate.weight{4096, 14336, 1, 1}, ffn_norm-7{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:                 ffn_up-7 = (f32)    MUL_MAT(blk.7.ffn_up.weight{4096, 14336, 1, 1}, ffn_norm-7{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:             ffn_swiglu-7 = (f32)     SWIGLU(ffn_gate-7{14336, 6, 1, 1}, ffn_up-7{14336, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:                ffn_out-7 = (f32)    MUL_MAT(blk.7.ffn_down.weight{14336, 4096, 1, 1}, ffn_swiglu-7{14336, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  l_out-7 = (f32)        ADD(ffn_out-7{4096, 6, 1, 1}, ffn_inp-7{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                   norm-8 = (f32)   RMS_NORM(l_out-7{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              attn_norm-8 = (f32)        MUL(norm-8{4096, 6, 1, 1}, blk.8.attn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                   Qcur-8 = (f32)    MUL_MAT(blk.8.attn_q.weight{4096, 4096, 1, 1}, attn_norm-8{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:        Qcur-8 (reshaped) = (f32)    RESHAPE(Qcur-8{4096, 6, 1, 1}, }) = {128, 32, 6, 1}
+ggml_debug:                   Qcur-8 = (f32)       ROPE(Qcur-8 (reshaped){128, 32, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 32, 6, 1}
+ggml_debug:                   Kcur-8 = (f32)    MUL_MAT(blk.8.attn_k.weight{4096, 1024, 1, 1}, attn_norm-8{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:        Kcur-8 (reshaped) = (f32)    RESHAPE(Kcur-8{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:                   Kcur-8 = (f32)       ROPE(Kcur-8 (reshaped){128, 8, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 8, 6, 1}
+ggml_debug:                   Vcur-8 = (f32)    MUL_MAT(blk.8.attn_v.weight{4096, 1024, 1, 1}, attn_norm-8{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:                   Vcur-8 = (f32)    RESHAPE(Vcur-8{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:            Kcur-8 (view) = (f32)       VIEW(Kcur-8{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:        cache_k_l8 (view) = (f16)   SET_ROWS(Kcur-8 (view){1024, 6, 1, 1}, leaf_8{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:            Vcur-8 (view) = (f32)       VIEW(Vcur-8{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:        cache_v_l8 (view) = (f16)   SET_ROWS(Vcur-8 (view){1024, 6, 1, 1}, leaf_10{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:            Qcur-8 (view) = (f32)       VIEW(Qcur-8{128, 32, 6, 1}, }) = {128, 32, 6, 1}
+ggml_debug: Qcur-8 (view) (permuted) = (f32)    PERMUTE(Qcur-8 (view){128, 32, 6, 1}, }) = {128, 6, 32, 1}
+ggml_debug:        cache_k_l8 (view) = (f16)       VIEW(cache_k_l8{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_k_l8 (view) (permuted) = (f16)    PERMUTE(cache_k_l8 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:        cache_v_l8 (view) = (f16)       VIEW(cache_v_l8{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_v_l8 (view) (permuted) = (f16)    PERMUTE(cache_v_l8 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:              __fattn__-8 = (f32) FLASH_ATTN_EXT(Qcur-8 (view) (permuted){128, 6, 32, 1}, cache_k_l8 (view) (permuted){128, 256, 8, 1}}) = {128, 32, 6, 1}
+ggml_debug:                kqv_out-8 = (f32)    RESHAPE(__fattn__-8{128, 32, 6, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:               attn_out-8 = (f32)    MUL_MAT(blk.8.attn_output.weight{4096, 4096, 1, 1}, kqv_out-8{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                ffn_inp-8 = (f32)        ADD(attn_out-8{4096, 6, 1, 1}, l_out-7{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                   norm-8 = (f32)   RMS_NORM(ffn_inp-8{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:               ffn_norm-8 = (f32)        MUL(norm-8{4096, 6, 1, 1}, blk.8.ffn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:               ffn_gate-8 = (f32)    MUL_MAT(blk.8.ffn_gate.weight{4096, 14336, 1, 1}, ffn_norm-8{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:                 ffn_up-8 = (f32)    MUL_MAT(blk.8.ffn_up.weight{4096, 14336, 1, 1}, ffn_norm-8{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:             ffn_swiglu-8 = (f32)     SWIGLU(ffn_gate-8{14336, 6, 1, 1}, ffn_up-8{14336, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:                ffn_out-8 = (f32)    MUL_MAT(blk.8.ffn_down.weight{14336, 4096, 1, 1}, ffn_swiglu-8{14336, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  l_out-8 = (f32)        ADD(ffn_out-8{4096, 6, 1, 1}, ffn_inp-8{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                   norm-9 = (f32)   RMS_NORM(l_out-8{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              attn_norm-9 = (f32)        MUL(norm-9{4096, 6, 1, 1}, blk.9.attn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                   Qcur-9 = (f32)    MUL_MAT(blk.9.attn_q.weight{4096, 4096, 1, 1}, attn_norm-9{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:        Qcur-9 (reshaped) = (f32)    RESHAPE(Qcur-9{4096, 6, 1, 1}, }) = {128, 32, 6, 1}
+ggml_debug:                   Qcur-9 = (f32)       ROPE(Qcur-9 (reshaped){128, 32, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 32, 6, 1}
+ggml_debug:                   Kcur-9 = (f32)    MUL_MAT(blk.9.attn_k.weight{4096, 1024, 1, 1}, attn_norm-9{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:        Kcur-9 (reshaped) = (f32)    RESHAPE(Kcur-9{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:                   Kcur-9 = (f32)       ROPE(Kcur-9 (reshaped){128, 8, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 8, 6, 1}
+ggml_debug:                   Vcur-9 = (f32)    MUL_MAT(blk.9.attn_v.weight{4096, 1024, 1, 1}, attn_norm-9{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:                   Vcur-9 = (f32)    RESHAPE(Vcur-9{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:            Kcur-9 (view) = (f32)       VIEW(Kcur-9{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:        cache_k_l9 (view) = (f16)   SET_ROWS(Kcur-9 (view){1024, 6, 1, 1}, leaf_8{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:            Vcur-9 (view) = (f32)       VIEW(Vcur-9{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:        cache_v_l9 (view) = (f16)   SET_ROWS(Vcur-9 (view){1024, 6, 1, 1}, leaf_10{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:            Qcur-9 (view) = (f32)       VIEW(Qcur-9{128, 32, 6, 1}, }) = {128, 32, 6, 1}
+ggml_debug: Qcur-9 (view) (permuted) = (f32)    PERMUTE(Qcur-9 (view){128, 32, 6, 1}, }) = {128, 6, 32, 1}
+ggml_debug:        cache_k_l9 (view) = (f16)       VIEW(cache_k_l9{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_k_l9 (view) (permuted) = (f16)    PERMUTE(cache_k_l9 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:        cache_v_l9 (view) = (f16)       VIEW(cache_v_l9{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_v_l9 (view) (permuted) = (f16)    PERMUTE(cache_v_l9 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:              __fattn__-9 = (f32) FLASH_ATTN_EXT(Qcur-9 (view) (permuted){128, 6, 32, 1}, cache_k_l9 (view) (permuted){128, 256, 8, 1}}) = {128, 32, 6, 1}
+ggml_debug:                kqv_out-9 = (f32)    RESHAPE(__fattn__-9{128, 32, 6, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:               attn_out-9 = (f32)    MUL_MAT(blk.9.attn_output.weight{4096, 4096, 1, 1}, kqv_out-9{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                ffn_inp-9 = (f32)        ADD(attn_out-9{4096, 6, 1, 1}, l_out-8{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                   norm-9 = (f32)   RMS_NORM(ffn_inp-9{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:               ffn_norm-9 = (f32)        MUL(norm-9{4096, 6, 1, 1}, blk.9.ffn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:               ffn_gate-9 = (f32)    MUL_MAT(blk.9.ffn_gate.weight{4096, 14336, 1, 1}, ffn_norm-9{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:                 ffn_up-9 = (f32)    MUL_MAT(blk.9.ffn_up.weight{4096, 14336, 1, 1}, ffn_norm-9{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:             ffn_swiglu-9 = (f32)     SWIGLU(ffn_gate-9{14336, 6, 1, 1}, ffn_up-9{14336, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:                ffn_out-9 = (f32)    MUL_MAT(blk.9.ffn_down.weight{14336, 4096, 1, 1}, ffn_swiglu-9{14336, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  l_out-9 = (f32)        ADD(ffn_out-9{4096, 6, 1, 1}, ffn_inp-9{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  norm-10 = (f32)   RMS_NORM(l_out-9{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:             attn_norm-10 = (f32)        MUL(norm-10{4096, 6, 1, 1}, blk.10.attn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  Qcur-10 = (f32)    MUL_MAT(blk.10.attn_q.weight{4096, 4096, 1, 1}, attn_norm-10{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:       Qcur-10 (reshaped) = (f32)    RESHAPE(Qcur-10{4096, 6, 1, 1}, }) = {128, 32, 6, 1}
+ggml_debug:                  Qcur-10 = (f32)       ROPE(Qcur-10 (reshaped){128, 32, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 32, 6, 1}
+ggml_debug:                  Kcur-10 = (f32)    MUL_MAT(blk.10.attn_k.weight{4096, 1024, 1, 1}, attn_norm-10{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:       Kcur-10 (reshaped) = (f32)    RESHAPE(Kcur-10{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:                  Kcur-10 = (f32)       ROPE(Kcur-10 (reshaped){128, 8, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 8, 6, 1}
+ggml_debug:                  Vcur-10 = (f32)    MUL_MAT(blk.10.attn_v.weight{4096, 1024, 1, 1}, attn_norm-10{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:                  Vcur-10 = (f32)    RESHAPE(Vcur-10{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:           Kcur-10 (view) = (f32)       VIEW(Kcur-10{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:       cache_k_l10 (view) = (f16)   SET_ROWS(Kcur-10 (view){1024, 6, 1, 1}, leaf_8{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:           Vcur-10 (view) = (f32)       VIEW(Vcur-10{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:       cache_v_l10 (view) = (f16)   SET_ROWS(Vcur-10 (view){1024, 6, 1, 1}, leaf_10{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:           Qcur-10 (view) = (f32)       VIEW(Qcur-10{128, 32, 6, 1}, }) = {128, 32, 6, 1}
+ggml_debug: Qcur-10 (view) (permuted) = (f32)    PERMUTE(Qcur-10 (view){128, 32, 6, 1}, }) = {128, 6, 32, 1}
+ggml_debug:       cache_k_l10 (view) = (f16)       VIEW(cache_k_l10{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_k_l10 (view) (permuted) = (f16)    PERMUTE(cache_k_l10 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:       cache_v_l10 (view) = (f16)       VIEW(cache_v_l10{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_v_l10 (view) (permuted) = (f16)    PERMUTE(cache_v_l10 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:             __fattn__-10 = (f32) FLASH_ATTN_EXT(Qcur-10 (view) (permuted){128, 6, 32, 1}, cache_k_l10 (view) (permuted){128, 256, 8, 1}}) = {128, 32, 6, 1}
+ggml_debug:               kqv_out-10 = (f32)    RESHAPE(__fattn__-10{128, 32, 6, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              attn_out-10 = (f32)    MUL_MAT(blk.10.attn_output.weight{4096, 4096, 1, 1}, kqv_out-10{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:               ffn_inp-10 = (f32)        ADD(attn_out-10{4096, 6, 1, 1}, l_out-9{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  norm-10 = (f32)   RMS_NORM(ffn_inp-10{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              ffn_norm-10 = (f32)        MUL(norm-10{4096, 6, 1, 1}, blk.10.ffn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:              ffn_gate-10 = (f32)    MUL_MAT(blk.10.ffn_gate.weight{4096, 14336, 1, 1}, ffn_norm-10{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:                ffn_up-10 = (f32)    MUL_MAT(blk.10.ffn_up.weight{4096, 14336, 1, 1}, ffn_norm-10{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:            ffn_swiglu-10 = (f32)     SWIGLU(ffn_gate-10{14336, 6, 1, 1}, ffn_up-10{14336, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:               ffn_out-10 = (f32)    MUL_MAT(blk.10.ffn_down.weight{14336, 4096, 1, 1}, ffn_swiglu-10{14336, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                 l_out-10 = (f32)        ADD(ffn_out-10{4096, 6, 1, 1}, ffn_inp-10{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  norm-11 = (f32)   RMS_NORM(l_out-10{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:             attn_norm-11 = (f32)        MUL(norm-11{4096, 6, 1, 1}, blk.11.attn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  Qcur-11 = (f32)    MUL_MAT(blk.11.attn_q.weight{4096, 4096, 1, 1}, attn_norm-11{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:       Qcur-11 (reshaped) = (f32)    RESHAPE(Qcur-11{4096, 6, 1, 1}, }) = {128, 32, 6, 1}
+ggml_debug:                  Qcur-11 = (f32)       ROPE(Qcur-11 (reshaped){128, 32, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 32, 6, 1}
+ggml_debug:                  Kcur-11 = (f32)    MUL_MAT(blk.11.attn_k.weight{4096, 1024, 1, 1}, attn_norm-11{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:       Kcur-11 (reshaped) = (f32)    RESHAPE(Kcur-11{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:                  Kcur-11 = (f32)       ROPE(Kcur-11 (reshaped){128, 8, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 8, 6, 1}
+ggml_debug:                  Vcur-11 = (f32)    MUL_MAT(blk.11.attn_v.weight{4096, 1024, 1, 1}, attn_norm-11{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:                  Vcur-11 = (f32)    RESHAPE(Vcur-11{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:           Kcur-11 (view) = (f32)       VIEW(Kcur-11{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:       cache_k_l11 (view) = (f16)   SET_ROWS(Kcur-11 (view){1024, 6, 1, 1}, leaf_8{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:           Vcur-11 (view) = (f32)       VIEW(Vcur-11{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:       cache_v_l11 (view) = (f16)   SET_ROWS(Vcur-11 (view){1024, 6, 1, 1}, leaf_10{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:           Qcur-11 (view) = (f32)       VIEW(Qcur-11{128, 32, 6, 1}, }) = {128, 32, 6, 1}
+ggml_debug: Qcur-11 (view) (permuted) = (f32)    PERMUTE(Qcur-11 (view){128, 32, 6, 1}, }) = {128, 6, 32, 1}
+ggml_debug:       cache_k_l11 (view) = (f16)       VIEW(cache_k_l11{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_k_l11 (view) (permuted) = (f16)    PERMUTE(cache_k_l11 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:       cache_v_l11 (view) = (f16)       VIEW(cache_v_l11{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_v_l11 (view) (permuted) = (f16)    PERMUTE(cache_v_l11 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:             __fattn__-11 = (f32) FLASH_ATTN_EXT(Qcur-11 (view) (permuted){128, 6, 32, 1}, cache_k_l11 (view) (permuted){128, 256, 8, 1}}) = {128, 32, 6, 1}
+ggml_debug:               kqv_out-11 = (f32)    RESHAPE(__fattn__-11{128, 32, 6, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              attn_out-11 = (f32)    MUL_MAT(blk.11.attn_output.weight{4096, 4096, 1, 1}, kqv_out-11{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:               ffn_inp-11 = (f32)        ADD(attn_out-11{4096, 6, 1, 1}, l_out-10{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  norm-11 = (f32)   RMS_NORM(ffn_inp-11{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              ffn_norm-11 = (f32)        MUL(norm-11{4096, 6, 1, 1}, blk.11.ffn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:              ffn_gate-11 = (f32)    MUL_MAT(blk.11.ffn_gate.weight{4096, 14336, 1, 1}, ffn_norm-11{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:                ffn_up-11 = (f32)    MUL_MAT(blk.11.ffn_up.weight{4096, 14336, 1, 1}, ffn_norm-11{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:            ffn_swiglu-11 = (f32)     SWIGLU(ffn_gate-11{14336, 6, 1, 1}, ffn_up-11{14336, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:               ffn_out-11 = (f32)    MUL_MAT(blk.11.ffn_down.weight{14336, 4096, 1, 1}, ffn_swiglu-11{14336, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                 l_out-11 = (f32)        ADD(ffn_out-11{4096, 6, 1, 1}, ffn_inp-11{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  norm-12 = (f32)   RMS_NORM(l_out-11{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:             attn_norm-12 = (f32)        MUL(norm-12{4096, 6, 1, 1}, blk.12.attn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  Qcur-12 = (f32)    MUL_MAT(blk.12.attn_q.weight{4096, 4096, 1, 1}, attn_norm-12{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:       Qcur-12 (reshaped) = (f32)    RESHAPE(Qcur-12{4096, 6, 1, 1}, }) = {128, 32, 6, 1}
+ggml_debug:                  Qcur-12 = (f32)       ROPE(Qcur-12 (reshaped){128, 32, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 32, 6, 1}
+ggml_debug:                  Kcur-12 = (f32)    MUL_MAT(blk.12.attn_k.weight{4096, 1024, 1, 1}, attn_norm-12{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:       Kcur-12 (reshaped) = (f32)    RESHAPE(Kcur-12{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:                  Kcur-12 = (f32)       ROPE(Kcur-12 (reshaped){128, 8, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 8, 6, 1}
+ggml_debug:                  Vcur-12 = (f32)    MUL_MAT(blk.12.attn_v.weight{4096, 1024, 1, 1}, attn_norm-12{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:                  Vcur-12 = (f32)    RESHAPE(Vcur-12{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:           Kcur-12 (view) = (f32)       VIEW(Kcur-12{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:       cache_k_l12 (view) = (f16)   SET_ROWS(Kcur-12 (view){1024, 6, 1, 1}, leaf_8{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:           Vcur-12 (view) = (f32)       VIEW(Vcur-12{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:       cache_v_l12 (view) = (f16)   SET_ROWS(Vcur-12 (view){1024, 6, 1, 1}, leaf_10{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:           Qcur-12 (view) = (f32)       VIEW(Qcur-12{128, 32, 6, 1}, }) = {128, 32, 6, 1}
+ggml_debug: Qcur-12 (view) (permuted) = (f32)    PERMUTE(Qcur-12 (view){128, 32, 6, 1}, }) = {128, 6, 32, 1}
+ggml_debug:       cache_k_l12 (view) = (f16)       VIEW(cache_k_l12{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_k_l12 (view) (permuted) = (f16)    PERMUTE(cache_k_l12 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:       cache_v_l12 (view) = (f16)       VIEW(cache_v_l12{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_v_l12 (view) (permuted) = (f16)    PERMUTE(cache_v_l12 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:             __fattn__-12 = (f32) FLASH_ATTN_EXT(Qcur-12 (view) (permuted){128, 6, 32, 1}, cache_k_l12 (view) (permuted){128, 256, 8, 1}}) = {128, 32, 6, 1}
+ggml_debug:               kqv_out-12 = (f32)    RESHAPE(__fattn__-12{128, 32, 6, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              attn_out-12 = (f32)    MUL_MAT(blk.12.attn_output.weight{4096, 4096, 1, 1}, kqv_out-12{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:               ffn_inp-12 = (f32)        ADD(attn_out-12{4096, 6, 1, 1}, l_out-11{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  norm-12 = (f32)   RMS_NORM(ffn_inp-12{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              ffn_norm-12 = (f32)        MUL(norm-12{4096, 6, 1, 1}, blk.12.ffn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:              ffn_gate-12 = (f32)    MUL_MAT(blk.12.ffn_gate.weight{4096, 14336, 1, 1}, ffn_norm-12{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:                ffn_up-12 = (f32)    MUL_MAT(blk.12.ffn_up.weight{4096, 14336, 1, 1}, ffn_norm-12{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:            ffn_swiglu-12 = (f32)     SWIGLU(ffn_gate-12{14336, 6, 1, 1}, ffn_up-12{14336, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:               ffn_out-12 = (f32)    MUL_MAT(blk.12.ffn_down.weight{14336, 4096, 1, 1}, ffn_swiglu-12{14336, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                 l_out-12 = (f32)        ADD(ffn_out-12{4096, 6, 1, 1}, ffn_inp-12{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  norm-13 = (f32)   RMS_NORM(l_out-12{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:             attn_norm-13 = (f32)        MUL(norm-13{4096, 6, 1, 1}, blk.13.attn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  Qcur-13 = (f32)    MUL_MAT(blk.13.attn_q.weight{4096, 4096, 1, 1}, attn_norm-13{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:       Qcur-13 (reshaped) = (f32)    RESHAPE(Qcur-13{4096, 6, 1, 1}, }) = {128, 32, 6, 1}
+ggml_debug:                  Qcur-13 = (f32)       ROPE(Qcur-13 (reshaped){128, 32, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 32, 6, 1}
+ggml_debug:                  Kcur-13 = (f32)    MUL_MAT(blk.13.attn_k.weight{4096, 1024, 1, 1}, attn_norm-13{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:       Kcur-13 (reshaped) = (f32)    RESHAPE(Kcur-13{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:                  Kcur-13 = (f32)       ROPE(Kcur-13 (reshaped){128, 8, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 8, 6, 1}
+ggml_debug:                  Vcur-13 = (f32)    MUL_MAT(blk.13.attn_v.weight{4096, 1024, 1, 1}, attn_norm-13{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:                  Vcur-13 = (f32)    RESHAPE(Vcur-13{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:           Kcur-13 (view) = (f32)       VIEW(Kcur-13{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:       cache_k_l13 (view) = (f16)   SET_ROWS(Kcur-13 (view){1024, 6, 1, 1}, leaf_8{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:           Vcur-13 (view) = (f32)       VIEW(Vcur-13{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:       cache_v_l13 (view) = (f16)   SET_ROWS(Vcur-13 (view){1024, 6, 1, 1}, leaf_10{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:           Qcur-13 (view) = (f32)       VIEW(Qcur-13{128, 32, 6, 1}, }) = {128, 32, 6, 1}
+ggml_debug: Qcur-13 (view) (permuted) = (f32)    PERMUTE(Qcur-13 (view){128, 32, 6, 1}, }) = {128, 6, 32, 1}
+ggml_debug:       cache_k_l13 (view) = (f16)       VIEW(cache_k_l13{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_k_l13 (view) (permuted) = (f16)    PERMUTE(cache_k_l13 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:       cache_v_l13 (view) = (f16)       VIEW(cache_v_l13{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_v_l13 (view) (permuted) = (f16)    PERMUTE(cache_v_l13 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:             __fattn__-13 = (f32) FLASH_ATTN_EXT(Qcur-13 (view) (permuted){128, 6, 32, 1}, cache_k_l13 (view) (permuted){128, 256, 8, 1}}) = {128, 32, 6, 1}
+ggml_debug:               kqv_out-13 = (f32)    RESHAPE(__fattn__-13{128, 32, 6, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              attn_out-13 = (f32)    MUL_MAT(blk.13.attn_output.weight{4096, 4096, 1, 1}, kqv_out-13{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:               ffn_inp-13 = (f32)        ADD(attn_out-13{4096, 6, 1, 1}, l_out-12{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  norm-13 = (f32)   RMS_NORM(ffn_inp-13{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              ffn_norm-13 = (f32)        MUL(norm-13{4096, 6, 1, 1}, blk.13.ffn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:              ffn_gate-13 = (f32)    MUL_MAT(blk.13.ffn_gate.weight{4096, 14336, 1, 1}, ffn_norm-13{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:                ffn_up-13 = (f32)    MUL_MAT(blk.13.ffn_up.weight{4096, 14336, 1, 1}, ffn_norm-13{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:            ffn_swiglu-13 = (f32)     SWIGLU(ffn_gate-13{14336, 6, 1, 1}, ffn_up-13{14336, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:               ffn_out-13 = (f32)    MUL_MAT(blk.13.ffn_down.weight{14336, 4096, 1, 1}, ffn_swiglu-13{14336, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                 l_out-13 = (f32)        ADD(ffn_out-13{4096, 6, 1, 1}, ffn_inp-13{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  norm-14 = (f32)   RMS_NORM(l_out-13{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:             attn_norm-14 = (f32)        MUL(norm-14{4096, 6, 1, 1}, blk.14.attn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  Qcur-14 = (f32)    MUL_MAT(blk.14.attn_q.weight{4096, 4096, 1, 1}, attn_norm-14{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:       Qcur-14 (reshaped) = (f32)    RESHAPE(Qcur-14{4096, 6, 1, 1}, }) = {128, 32, 6, 1}
+ggml_debug:                  Qcur-14 = (f32)       ROPE(Qcur-14 (reshaped){128, 32, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 32, 6, 1}
+ggml_debug:                  Kcur-14 = (f32)    MUL_MAT(blk.14.attn_k.weight{4096, 1024, 1, 1}, attn_norm-14{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:       Kcur-14 (reshaped) = (f32)    RESHAPE(Kcur-14{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:                  Kcur-14 = (f32)       ROPE(Kcur-14 (reshaped){128, 8, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 8, 6, 1}
+ggml_debug:                  Vcur-14 = (f32)    MUL_MAT(blk.14.attn_v.weight{4096, 1024, 1, 1}, attn_norm-14{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:                  Vcur-14 = (f32)    RESHAPE(Vcur-14{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:           Kcur-14 (view) = (f32)       VIEW(Kcur-14{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:       cache_k_l14 (view) = (f16)   SET_ROWS(Kcur-14 (view){1024, 6, 1, 1}, leaf_8{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:           Vcur-14 (view) = (f32)       VIEW(Vcur-14{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:       cache_v_l14 (view) = (f16)   SET_ROWS(Vcur-14 (view){1024, 6, 1, 1}, leaf_10{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:           Qcur-14 (view) = (f32)       VIEW(Qcur-14{128, 32, 6, 1}, }) = {128, 32, 6, 1}
+ggml_debug: Qcur-14 (view) (permuted) = (f32)    PERMUTE(Qcur-14 (view){128, 32, 6, 1}, }) = {128, 6, 32, 1}
+ggml_debug:       cache_k_l14 (view) = (f16)       VIEW(cache_k_l14{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_k_l14 (view) (permuted) = (f16)    PERMUTE(cache_k_l14 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:       cache_v_l14 (view) = (f16)       VIEW(cache_v_l14{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_v_l14 (view) (permuted) = (f16)    PERMUTE(cache_v_l14 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:             __fattn__-14 = (f32) FLASH_ATTN_EXT(Qcur-14 (view) (permuted){128, 6, 32, 1}, cache_k_l14 (view) (permuted){128, 256, 8, 1}}) = {128, 32, 6, 1}
+ggml_debug:               kqv_out-14 = (f32)    RESHAPE(__fattn__-14{128, 32, 6, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              attn_out-14 = (f32)    MUL_MAT(blk.14.attn_output.weight{4096, 4096, 1, 1}, kqv_out-14{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:               ffn_inp-14 = (f32)        ADD(attn_out-14{4096, 6, 1, 1}, l_out-13{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  norm-14 = (f32)   RMS_NORM(ffn_inp-14{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              ffn_norm-14 = (f32)        MUL(norm-14{4096, 6, 1, 1}, blk.14.ffn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:              ffn_gate-14 = (f32)    MUL_MAT(blk.14.ffn_gate.weight{4096, 14336, 1, 1}, ffn_norm-14{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:                ffn_up-14 = (f32)    MUL_MAT(blk.14.ffn_up.weight{4096, 14336, 1, 1}, ffn_norm-14{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:            ffn_swiglu-14 = (f32)     SWIGLU(ffn_gate-14{14336, 6, 1, 1}, ffn_up-14{14336, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:               ffn_out-14 = (f32)    MUL_MAT(blk.14.ffn_down.weight{14336, 4096, 1, 1}, ffn_swiglu-14{14336, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                 l_out-14 = (f32)        ADD(ffn_out-14{4096, 6, 1, 1}, ffn_inp-14{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  norm-15 = (f32)   RMS_NORM(l_out-14{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:             attn_norm-15 = (f32)        MUL(norm-15{4096, 6, 1, 1}, blk.15.attn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  Qcur-15 = (f32)    MUL_MAT(blk.15.attn_q.weight{4096, 4096, 1, 1}, attn_norm-15{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:       Qcur-15 (reshaped) = (f32)    RESHAPE(Qcur-15{4096, 6, 1, 1}, }) = {128, 32, 6, 1}
+ggml_debug:                  Qcur-15 = (f32)       ROPE(Qcur-15 (reshaped){128, 32, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 32, 6, 1}
+ggml_debug:                  Kcur-15 = (f32)    MUL_MAT(blk.15.attn_k.weight{4096, 1024, 1, 1}, attn_norm-15{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:       Kcur-15 (reshaped) = (f32)    RESHAPE(Kcur-15{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:                  Kcur-15 = (f32)       ROPE(Kcur-15 (reshaped){128, 8, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 8, 6, 1}
+ggml_debug:                  Vcur-15 = (f32)    MUL_MAT(blk.15.attn_v.weight{4096, 1024, 1, 1}, attn_norm-15{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:                  Vcur-15 = (f32)    RESHAPE(Vcur-15{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:           Kcur-15 (view) = (f32)       VIEW(Kcur-15{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:       cache_k_l15 (view) = (f16)   SET_ROWS(Kcur-15 (view){1024, 6, 1, 1}, leaf_8{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:           Vcur-15 (view) = (f32)       VIEW(Vcur-15{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:       cache_v_l15 (view) = (f16)   SET_ROWS(Vcur-15 (view){1024, 6, 1, 1}, leaf_10{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:           Qcur-15 (view) = (f32)       VIEW(Qcur-15{128, 32, 6, 1}, }) = {128, 32, 6, 1}
+ggml_debug: Qcur-15 (view) (permuted) = (f32)    PERMUTE(Qcur-15 (view){128, 32, 6, 1}, }) = {128, 6, 32, 1}
+ggml_debug:       cache_k_l15 (view) = (f16)       VIEW(cache_k_l15{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_k_l15 (view) (permuted) = (f16)    PERMUTE(cache_k_l15 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:       cache_v_l15 (view) = (f16)       VIEW(cache_v_l15{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_v_l15 (view) (permuted) = (f16)    PERMUTE(cache_v_l15 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:             __fattn__-15 = (f32) FLASH_ATTN_EXT(Qcur-15 (view) (permuted){128, 6, 32, 1}, cache_k_l15 (view) (permuted){128, 256, 8, 1}}) = {128, 32, 6, 1}
+ggml_debug:               kqv_out-15 = (f32)    RESHAPE(__fattn__-15{128, 32, 6, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              attn_out-15 = (f32)    MUL_MAT(blk.15.attn_output.weight{4096, 4096, 1, 1}, kqv_out-15{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:               ffn_inp-15 = (f32)        ADD(attn_out-15{4096, 6, 1, 1}, l_out-14{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  norm-15 = (f32)   RMS_NORM(ffn_inp-15{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              ffn_norm-15 = (f32)        MUL(norm-15{4096, 6, 1, 1}, blk.15.ffn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:              ffn_gate-15 = (f32)    MUL_MAT(blk.15.ffn_gate.weight{4096, 14336, 1, 1}, ffn_norm-15{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:                ffn_up-15 = (f32)    MUL_MAT(blk.15.ffn_up.weight{4096, 14336, 1, 1}, ffn_norm-15{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:            ffn_swiglu-15 = (f32)     SWIGLU(ffn_gate-15{14336, 6, 1, 1}, ffn_up-15{14336, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:               ffn_out-15 = (f32)    MUL_MAT(blk.15.ffn_down.weight{14336, 4096, 1, 1}, ffn_swiglu-15{14336, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                 l_out-15 = (f32)        ADD(ffn_out-15{4096, 6, 1, 1}, ffn_inp-15{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  norm-16 = (f32)   RMS_NORM(l_out-15{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:             attn_norm-16 = (f32)        MUL(norm-16{4096, 6, 1, 1}, blk.16.attn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  Qcur-16 = (f32)    MUL_MAT(blk.16.attn_q.weight{4096, 4096, 1, 1}, attn_norm-16{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:       Qcur-16 (reshaped) = (f32)    RESHAPE(Qcur-16{4096, 6, 1, 1}, }) = {128, 32, 6, 1}
+ggml_debug:                  Qcur-16 = (f32)       ROPE(Qcur-16 (reshaped){128, 32, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 32, 6, 1}
+ggml_debug:                  Kcur-16 = (f32)    MUL_MAT(blk.16.attn_k.weight{4096, 1024, 1, 1}, attn_norm-16{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:       Kcur-16 (reshaped) = (f32)    RESHAPE(Kcur-16{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:                  Kcur-16 = (f32)       ROPE(Kcur-16 (reshaped){128, 8, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 8, 6, 1}
+ggml_debug:                  Vcur-16 = (f32)    MUL_MAT(blk.16.attn_v.weight{4096, 1024, 1, 1}, attn_norm-16{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:                  Vcur-16 = (f32)    RESHAPE(Vcur-16{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:           Kcur-16 (view) = (f32)       VIEW(Kcur-16{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:       cache_k_l16 (view) = (f16)   SET_ROWS(Kcur-16 (view){1024, 6, 1, 1}, leaf_8{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:           Vcur-16 (view) = (f32)       VIEW(Vcur-16{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:       cache_v_l16 (view) = (f16)   SET_ROWS(Vcur-16 (view){1024, 6, 1, 1}, leaf_10{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:           Qcur-16 (view) = (f32)       VIEW(Qcur-16{128, 32, 6, 1}, }) = {128, 32, 6, 1}
+ggml_debug: Qcur-16 (view) (permuted) = (f32)    PERMUTE(Qcur-16 (view){128, 32, 6, 1}, }) = {128, 6, 32, 1}
+ggml_debug:       cache_k_l16 (view) = (f16)       VIEW(cache_k_l16{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_k_l16 (view) (permuted) = (f16)    PERMUTE(cache_k_l16 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:       cache_v_l16 (view) = (f16)       VIEW(cache_v_l16{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_v_l16 (view) (permuted) = (f16)    PERMUTE(cache_v_l16 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:             __fattn__-16 = (f32) FLASH_ATTN_EXT(Qcur-16 (view) (permuted){128, 6, 32, 1}, cache_k_l16 (view) (permuted){128, 256, 8, 1}}) = {128, 32, 6, 1}
+ggml_debug:               kqv_out-16 = (f32)    RESHAPE(__fattn__-16{128, 32, 6, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              attn_out-16 = (f32)    MUL_MAT(blk.16.attn_output.weight{4096, 4096, 1, 1}, kqv_out-16{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:               ffn_inp-16 = (f32)        ADD(attn_out-16{4096, 6, 1, 1}, l_out-15{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  norm-16 = (f32)   RMS_NORM(ffn_inp-16{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              ffn_norm-16 = (f32)        MUL(norm-16{4096, 6, 1, 1}, blk.16.ffn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:              ffn_gate-16 = (f32)    MUL_MAT(blk.16.ffn_gate.weight{4096, 14336, 1, 1}, ffn_norm-16{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:                ffn_up-16 = (f32)    MUL_MAT(blk.16.ffn_up.weight{4096, 14336, 1, 1}, ffn_norm-16{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:            ffn_swiglu-16 = (f32)     SWIGLU(ffn_gate-16{14336, 6, 1, 1}, ffn_up-16{14336, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:               ffn_out-16 = (f32)    MUL_MAT(blk.16.ffn_down.weight{14336, 4096, 1, 1}, ffn_swiglu-16{14336, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                 l_out-16 = (f32)        ADD(ffn_out-16{4096, 6, 1, 1}, ffn_inp-16{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  norm-17 = (f32)   RMS_NORM(l_out-16{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:             attn_norm-17 = (f32)        MUL(norm-17{4096, 6, 1, 1}, blk.17.attn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  Qcur-17 = (f32)    MUL_MAT(blk.17.attn_q.weight{4096, 4096, 1, 1}, attn_norm-17{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:       Qcur-17 (reshaped) = (f32)    RESHAPE(Qcur-17{4096, 6, 1, 1}, }) = {128, 32, 6, 1}
+ggml_debug:                  Qcur-17 = (f32)       ROPE(Qcur-17 (reshaped){128, 32, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 32, 6, 1}
+ggml_debug:                  Kcur-17 = (f32)    MUL_MAT(blk.17.attn_k.weight{4096, 1024, 1, 1}, attn_norm-17{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:       Kcur-17 (reshaped) = (f32)    RESHAPE(Kcur-17{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:                  Kcur-17 = (f32)       ROPE(Kcur-17 (reshaped){128, 8, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 8, 6, 1}
+ggml_debug:                  Vcur-17 = (f32)    MUL_MAT(blk.17.attn_v.weight{4096, 1024, 1, 1}, attn_norm-17{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:                  Vcur-17 = (f32)    RESHAPE(Vcur-17{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:           Kcur-17 (view) = (f32)       VIEW(Kcur-17{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:       cache_k_l17 (view) = (f16)   SET_ROWS(Kcur-17 (view){1024, 6, 1, 1}, leaf_8{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:           Vcur-17 (view) = (f32)       VIEW(Vcur-17{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:       cache_v_l17 (view) = (f16)   SET_ROWS(Vcur-17 (view){1024, 6, 1, 1}, leaf_10{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:           Qcur-17 (view) = (f32)       VIEW(Qcur-17{128, 32, 6, 1}, }) = {128, 32, 6, 1}
+ggml_debug: Qcur-17 (view) (permuted) = (f32)    PERMUTE(Qcur-17 (view){128, 32, 6, 1}, }) = {128, 6, 32, 1}
+ggml_debug:       cache_k_l17 (view) = (f16)       VIEW(cache_k_l17{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_k_l17 (view) (permuted) = (f16)    PERMUTE(cache_k_l17 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:       cache_v_l17 (view) = (f16)       VIEW(cache_v_l17{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_v_l17 (view) (permuted) = (f16)    PERMUTE(cache_v_l17 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:             __fattn__-17 = (f32) FLASH_ATTN_EXT(Qcur-17 (view) (permuted){128, 6, 32, 1}, cache_k_l17 (view) (permuted){128, 256, 8, 1}}) = {128, 32, 6, 1}
+ggml_debug:               kqv_out-17 = (f32)    RESHAPE(__fattn__-17{128, 32, 6, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              attn_out-17 = (f32)    MUL_MAT(blk.17.attn_output.weight{4096, 4096, 1, 1}, kqv_out-17{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:               ffn_inp-17 = (f32)        ADD(attn_out-17{4096, 6, 1, 1}, l_out-16{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  norm-17 = (f32)   RMS_NORM(ffn_inp-17{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              ffn_norm-17 = (f32)        MUL(norm-17{4096, 6, 1, 1}, blk.17.ffn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:              ffn_gate-17 = (f32)    MUL_MAT(blk.17.ffn_gate.weight{4096, 14336, 1, 1}, ffn_norm-17{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:                ffn_up-17 = (f32)    MUL_MAT(blk.17.ffn_up.weight{4096, 14336, 1, 1}, ffn_norm-17{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:            ffn_swiglu-17 = (f32)     SWIGLU(ffn_gate-17{14336, 6, 1, 1}, ffn_up-17{14336, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:               ffn_out-17 = (f32)    MUL_MAT(blk.17.ffn_down.weight{14336, 4096, 1, 1}, ffn_swiglu-17{14336, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                 l_out-17 = (f32)        ADD(ffn_out-17{4096, 6, 1, 1}, ffn_inp-17{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  norm-18 = (f32)   RMS_NORM(l_out-17{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:             attn_norm-18 = (f32)        MUL(norm-18{4096, 6, 1, 1}, blk.18.attn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  Qcur-18 = (f32)    MUL_MAT(blk.18.attn_q.weight{4096, 4096, 1, 1}, attn_norm-18{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:       Qcur-18 (reshaped) = (f32)    RESHAPE(Qcur-18{4096, 6, 1, 1}, }) = {128, 32, 6, 1}
+ggml_debug:                  Qcur-18 = (f32)       ROPE(Qcur-18 (reshaped){128, 32, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 32, 6, 1}
+ggml_debug:                  Kcur-18 = (f32)    MUL_MAT(blk.18.attn_k.weight{4096, 1024, 1, 1}, attn_norm-18{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:       Kcur-18 (reshaped) = (f32)    RESHAPE(Kcur-18{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:                  Kcur-18 = (f32)       ROPE(Kcur-18 (reshaped){128, 8, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 8, 6, 1}
+ggml_debug:                  Vcur-18 = (f32)    MUL_MAT(blk.18.attn_v.weight{4096, 1024, 1, 1}, attn_norm-18{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:                  Vcur-18 = (f32)    RESHAPE(Vcur-18{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:           Kcur-18 (view) = (f32)       VIEW(Kcur-18{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:       cache_k_l18 (view) = (f16)   SET_ROWS(Kcur-18 (view){1024, 6, 1, 1}, leaf_8{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:           Vcur-18 (view) = (f32)       VIEW(Vcur-18{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:       cache_v_l18 (view) = (f16)   SET_ROWS(Vcur-18 (view){1024, 6, 1, 1}, leaf_10{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:           Qcur-18 (view) = (f32)       VIEW(Qcur-18{128, 32, 6, 1}, }) = {128, 32, 6, 1}
+ggml_debug: Qcur-18 (view) (permuted) = (f32)    PERMUTE(Qcur-18 (view){128, 32, 6, 1}, }) = {128, 6, 32, 1}
+ggml_debug:       cache_k_l18 (view) = (f16)       VIEW(cache_k_l18{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_k_l18 (view) (permuted) = (f16)    PERMUTE(cache_k_l18 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:       cache_v_l18 (view) = (f16)       VIEW(cache_v_l18{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_v_l18 (view) (permuted) = (f16)    PERMUTE(cache_v_l18 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:             __fattn__-18 = (f32) FLASH_ATTN_EXT(Qcur-18 (view) (permuted){128, 6, 32, 1}, cache_k_l18 (view) (permuted){128, 256, 8, 1}}) = {128, 32, 6, 1}
+ggml_debug:               kqv_out-18 = (f32)    RESHAPE(__fattn__-18{128, 32, 6, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              attn_out-18 = (f32)    MUL_MAT(blk.18.attn_output.weight{4096, 4096, 1, 1}, kqv_out-18{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:               ffn_inp-18 = (f32)        ADD(attn_out-18{4096, 6, 1, 1}, l_out-17{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  norm-18 = (f32)   RMS_NORM(ffn_inp-18{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              ffn_norm-18 = (f32)        MUL(norm-18{4096, 6, 1, 1}, blk.18.ffn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:              ffn_gate-18 = (f32)    MUL_MAT(blk.18.ffn_gate.weight{4096, 14336, 1, 1}, ffn_norm-18{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:                ffn_up-18 = (f32)    MUL_MAT(blk.18.ffn_up.weight{4096, 14336, 1, 1}, ffn_norm-18{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:            ffn_swiglu-18 = (f32)     SWIGLU(ffn_gate-18{14336, 6, 1, 1}, ffn_up-18{14336, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:               ffn_out-18 = (f32)    MUL_MAT(blk.18.ffn_down.weight{14336, 4096, 1, 1}, ffn_swiglu-18{14336, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                 l_out-18 = (f32)        ADD(ffn_out-18{4096, 6, 1, 1}, ffn_inp-18{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  norm-19 = (f32)   RMS_NORM(l_out-18{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:             attn_norm-19 = (f32)        MUL(norm-19{4096, 6, 1, 1}, blk.19.attn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  Qcur-19 = (f32)    MUL_MAT(blk.19.attn_q.weight{4096, 4096, 1, 1}, attn_norm-19{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:       Qcur-19 (reshaped) = (f32)    RESHAPE(Qcur-19{4096, 6, 1, 1}, }) = {128, 32, 6, 1}
+ggml_debug:                  Qcur-19 = (f32)       ROPE(Qcur-19 (reshaped){128, 32, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 32, 6, 1}
+ggml_debug:                  Kcur-19 = (f32)    MUL_MAT(blk.19.attn_k.weight{4096, 1024, 1, 1}, attn_norm-19{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:       Kcur-19 (reshaped) = (f32)    RESHAPE(Kcur-19{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:                  Kcur-19 = (f32)       ROPE(Kcur-19 (reshaped){128, 8, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 8, 6, 1}
+ggml_debug:                  Vcur-19 = (f32)    MUL_MAT(blk.19.attn_v.weight{4096, 1024, 1, 1}, attn_norm-19{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:                  Vcur-19 = (f32)    RESHAPE(Vcur-19{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:           Kcur-19 (view) = (f32)       VIEW(Kcur-19{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:       cache_k_l19 (view) = (f16)   SET_ROWS(Kcur-19 (view){1024, 6, 1, 1}, leaf_8{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:           Vcur-19 (view) = (f32)       VIEW(Vcur-19{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:       cache_v_l19 (view) = (f16)   SET_ROWS(Vcur-19 (view){1024, 6, 1, 1}, leaf_10{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:           Qcur-19 (view) = (f32)       VIEW(Qcur-19{128, 32, 6, 1}, }) = {128, 32, 6, 1}
+ggml_debug: Qcur-19 (view) (permuted) = (f32)    PERMUTE(Qcur-19 (view){128, 32, 6, 1}, }) = {128, 6, 32, 1}
+ggml_debug:       cache_k_l19 (view) = (f16)       VIEW(cache_k_l19{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_k_l19 (view) (permuted) = (f16)    PERMUTE(cache_k_l19 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:       cache_v_l19 (view) = (f16)       VIEW(cache_v_l19{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_v_l19 (view) (permuted) = (f16)    PERMUTE(cache_v_l19 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:             __fattn__-19 = (f32) FLASH_ATTN_EXT(Qcur-19 (view) (permuted){128, 6, 32, 1}, cache_k_l19 (view) (permuted){128, 256, 8, 1}}) = {128, 32, 6, 1}
+ggml_debug:               kqv_out-19 = (f32)    RESHAPE(__fattn__-19{128, 32, 6, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              attn_out-19 = (f32)    MUL_MAT(blk.19.attn_output.weight{4096, 4096, 1, 1}, kqv_out-19{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:               ffn_inp-19 = (f32)        ADD(attn_out-19{4096, 6, 1, 1}, l_out-18{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  norm-19 = (f32)   RMS_NORM(ffn_inp-19{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              ffn_norm-19 = (f32)        MUL(norm-19{4096, 6, 1, 1}, blk.19.ffn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:              ffn_gate-19 = (f32)    MUL_MAT(blk.19.ffn_gate.weight{4096, 14336, 1, 1}, ffn_norm-19{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:                ffn_up-19 = (f32)    MUL_MAT(blk.19.ffn_up.weight{4096, 14336, 1, 1}, ffn_norm-19{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:            ffn_swiglu-19 = (f32)     SWIGLU(ffn_gate-19{14336, 6, 1, 1}, ffn_up-19{14336, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:               ffn_out-19 = (f32)    MUL_MAT(blk.19.ffn_down.weight{14336, 4096, 1, 1}, ffn_swiglu-19{14336, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                 l_out-19 = (f32)        ADD(ffn_out-19{4096, 6, 1, 1}, ffn_inp-19{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  norm-20 = (f32)   RMS_NORM(l_out-19{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:             attn_norm-20 = (f32)        MUL(norm-20{4096, 6, 1, 1}, blk.20.attn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  Qcur-20 = (f32)    MUL_MAT(blk.20.attn_q.weight{4096, 4096, 1, 1}, attn_norm-20{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:       Qcur-20 (reshaped) = (f32)    RESHAPE(Qcur-20{4096, 6, 1, 1}, }) = {128, 32, 6, 1}
+ggml_debug:                  Qcur-20 = (f32)       ROPE(Qcur-20 (reshaped){128, 32, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 32, 6, 1}
+ggml_debug:                  Kcur-20 = (f32)    MUL_MAT(blk.20.attn_k.weight{4096, 1024, 1, 1}, attn_norm-20{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:       Kcur-20 (reshaped) = (f32)    RESHAPE(Kcur-20{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:                  Kcur-20 = (f32)       ROPE(Kcur-20 (reshaped){128, 8, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 8, 6, 1}
+ggml_debug:                  Vcur-20 = (f32)    MUL_MAT(blk.20.attn_v.weight{4096, 1024, 1, 1}, attn_norm-20{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:                  Vcur-20 = (f32)    RESHAPE(Vcur-20{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:           Kcur-20 (view) = (f32)       VIEW(Kcur-20{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:       cache_k_l20 (view) = (f16)   SET_ROWS(Kcur-20 (view){1024, 6, 1, 1}, leaf_8{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:           Vcur-20 (view) = (f32)       VIEW(Vcur-20{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:       cache_v_l20 (view) = (f16)   SET_ROWS(Vcur-20 (view){1024, 6, 1, 1}, leaf_10{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:           Qcur-20 (view) = (f32)       VIEW(Qcur-20{128, 32, 6, 1}, }) = {128, 32, 6, 1}
+ggml_debug: Qcur-20 (view) (permuted) = (f32)    PERMUTE(Qcur-20 (view){128, 32, 6, 1}, }) = {128, 6, 32, 1}
+ggml_debug:       cache_k_l20 (view) = (f16)       VIEW(cache_k_l20{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_k_l20 (view) (permuted) = (f16)    PERMUTE(cache_k_l20 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:       cache_v_l20 (view) = (f16)       VIEW(cache_v_l20{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_v_l20 (view) (permuted) = (f16)    PERMUTE(cache_v_l20 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:             __fattn__-20 = (f32) FLASH_ATTN_EXT(Qcur-20 (view) (permuted){128, 6, 32, 1}, cache_k_l20 (view) (permuted){128, 256, 8, 1}}) = {128, 32, 6, 1}
+ggml_debug:               kqv_out-20 = (f32)    RESHAPE(__fattn__-20{128, 32, 6, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              attn_out-20 = (f32)    MUL_MAT(blk.20.attn_output.weight{4096, 4096, 1, 1}, kqv_out-20{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:               ffn_inp-20 = (f32)        ADD(attn_out-20{4096, 6, 1, 1}, l_out-19{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  norm-20 = (f32)   RMS_NORM(ffn_inp-20{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              ffn_norm-20 = (f32)        MUL(norm-20{4096, 6, 1, 1}, blk.20.ffn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:              ffn_gate-20 = (f32)    MUL_MAT(blk.20.ffn_gate.weight{4096, 14336, 1, 1}, ffn_norm-20{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:                ffn_up-20 = (f32)    MUL_MAT(blk.20.ffn_up.weight{4096, 14336, 1, 1}, ffn_norm-20{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:            ffn_swiglu-20 = (f32)     SWIGLU(ffn_gate-20{14336, 6, 1, 1}, ffn_up-20{14336, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:               ffn_out-20 = (f32)    MUL_MAT(blk.20.ffn_down.weight{14336, 4096, 1, 1}, ffn_swiglu-20{14336, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                 l_out-20 = (f32)        ADD(ffn_out-20{4096, 6, 1, 1}, ffn_inp-20{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  norm-21 = (f32)   RMS_NORM(l_out-20{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:             attn_norm-21 = (f32)        MUL(norm-21{4096, 6, 1, 1}, blk.21.attn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  Qcur-21 = (f32)    MUL_MAT(blk.21.attn_q.weight{4096, 4096, 1, 1}, attn_norm-21{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:       Qcur-21 (reshaped) = (f32)    RESHAPE(Qcur-21{4096, 6, 1, 1}, }) = {128, 32, 6, 1}
+ggml_debug:                  Qcur-21 = (f32)       ROPE(Qcur-21 (reshaped){128, 32, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 32, 6, 1}
+ggml_debug:                  Kcur-21 = (f32)    MUL_MAT(blk.21.attn_k.weight{4096, 1024, 1, 1}, attn_norm-21{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:       Kcur-21 (reshaped) = (f32)    RESHAPE(Kcur-21{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:                  Kcur-21 = (f32)       ROPE(Kcur-21 (reshaped){128, 8, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 8, 6, 1}
+ggml_debug:                  Vcur-21 = (f32)    MUL_MAT(blk.21.attn_v.weight{4096, 1024, 1, 1}, attn_norm-21{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:                  Vcur-21 = (f32)    RESHAPE(Vcur-21{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:           Kcur-21 (view) = (f32)       VIEW(Kcur-21{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:       cache_k_l21 (view) = (f16)   SET_ROWS(Kcur-21 (view){1024, 6, 1, 1}, leaf_8{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:           Vcur-21 (view) = (f32)       VIEW(Vcur-21{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:       cache_v_l21 (view) = (f16)   SET_ROWS(Vcur-21 (view){1024, 6, 1, 1}, leaf_10{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:           Qcur-21 (view) = (f32)       VIEW(Qcur-21{128, 32, 6, 1}, }) = {128, 32, 6, 1}
+ggml_debug: Qcur-21 (view) (permuted) = (f32)    PERMUTE(Qcur-21 (view){128, 32, 6, 1}, }) = {128, 6, 32, 1}
+ggml_debug:       cache_k_l21 (view) = (f16)       VIEW(cache_k_l21{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_k_l21 (view) (permuted) = (f16)    PERMUTE(cache_k_l21 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:       cache_v_l21 (view) = (f16)       VIEW(cache_v_l21{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_v_l21 (view) (permuted) = (f16)    PERMUTE(cache_v_l21 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:             __fattn__-21 = (f32) FLASH_ATTN_EXT(Qcur-21 (view) (permuted){128, 6, 32, 1}, cache_k_l21 (view) (permuted){128, 256, 8, 1}}) = {128, 32, 6, 1}
+ggml_debug:               kqv_out-21 = (f32)    RESHAPE(__fattn__-21{128, 32, 6, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              attn_out-21 = (f32)    MUL_MAT(blk.21.attn_output.weight{4096, 4096, 1, 1}, kqv_out-21{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:               ffn_inp-21 = (f32)        ADD(attn_out-21{4096, 6, 1, 1}, l_out-20{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  norm-21 = (f32)   RMS_NORM(ffn_inp-21{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              ffn_norm-21 = (f32)        MUL(norm-21{4096, 6, 1, 1}, blk.21.ffn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:              ffn_gate-21 = (f32)    MUL_MAT(blk.21.ffn_gate.weight{4096, 14336, 1, 1}, ffn_norm-21{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:                ffn_up-21 = (f32)    MUL_MAT(blk.21.ffn_up.weight{4096, 14336, 1, 1}, ffn_norm-21{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:            ffn_swiglu-21 = (f32)     SWIGLU(ffn_gate-21{14336, 6, 1, 1}, ffn_up-21{14336, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:               ffn_out-21 = (f32)    MUL_MAT(blk.21.ffn_down.weight{14336, 4096, 1, 1}, ffn_swiglu-21{14336, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                 l_out-21 = (f32)        ADD(ffn_out-21{4096, 6, 1, 1}, ffn_inp-21{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  norm-22 = (f32)   RMS_NORM(l_out-21{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:             attn_norm-22 = (f32)        MUL(norm-22{4096, 6, 1, 1}, blk.22.attn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  Qcur-22 = (f32)    MUL_MAT(blk.22.attn_q.weight{4096, 4096, 1, 1}, attn_norm-22{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:       Qcur-22 (reshaped) = (f32)    RESHAPE(Qcur-22{4096, 6, 1, 1}, }) = {128, 32, 6, 1}
+ggml_debug:                  Qcur-22 = (f32)       ROPE(Qcur-22 (reshaped){128, 32, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 32, 6, 1}
+ggml_debug:                  Kcur-22 = (f32)    MUL_MAT(blk.22.attn_k.weight{4096, 1024, 1, 1}, attn_norm-22{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:       Kcur-22 (reshaped) = (f32)    RESHAPE(Kcur-22{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:                  Kcur-22 = (f32)       ROPE(Kcur-22 (reshaped){128, 8, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 8, 6, 1}
+ggml_debug:                  Vcur-22 = (f32)    MUL_MAT(blk.22.attn_v.weight{4096, 1024, 1, 1}, attn_norm-22{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:                  Vcur-22 = (f32)    RESHAPE(Vcur-22{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:           Kcur-22 (view) = (f32)       VIEW(Kcur-22{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:       cache_k_l22 (view) = (f16)   SET_ROWS(Kcur-22 (view){1024, 6, 1, 1}, leaf_8{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:           Vcur-22 (view) = (f32)       VIEW(Vcur-22{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:       cache_v_l22 (view) = (f16)   SET_ROWS(Vcur-22 (view){1024, 6, 1, 1}, leaf_10{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:           Qcur-22 (view) = (f32)       VIEW(Qcur-22{128, 32, 6, 1}, }) = {128, 32, 6, 1}
+ggml_debug: Qcur-22 (view) (permuted) = (f32)    PERMUTE(Qcur-22 (view){128, 32, 6, 1}, }) = {128, 6, 32, 1}
+ggml_debug:       cache_k_l22 (view) = (f16)       VIEW(cache_k_l22{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_k_l22 (view) (permuted) = (f16)    PERMUTE(cache_k_l22 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:       cache_v_l22 (view) = (f16)       VIEW(cache_v_l22{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_v_l22 (view) (permuted) = (f16)    PERMUTE(cache_v_l22 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:             __fattn__-22 = (f32) FLASH_ATTN_EXT(Qcur-22 (view) (permuted){128, 6, 32, 1}, cache_k_l22 (view) (permuted){128, 256, 8, 1}}) = {128, 32, 6, 1}
+ggml_debug:               kqv_out-22 = (f32)    RESHAPE(__fattn__-22{128, 32, 6, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              attn_out-22 = (f32)    MUL_MAT(blk.22.attn_output.weight{4096, 4096, 1, 1}, kqv_out-22{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:               ffn_inp-22 = (f32)        ADD(attn_out-22{4096, 6, 1, 1}, l_out-21{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  norm-22 = (f32)   RMS_NORM(ffn_inp-22{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              ffn_norm-22 = (f32)        MUL(norm-22{4096, 6, 1, 1}, blk.22.ffn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:              ffn_gate-22 = (f32)    MUL_MAT(blk.22.ffn_gate.weight{4096, 14336, 1, 1}, ffn_norm-22{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:                ffn_up-22 = (f32)    MUL_MAT(blk.22.ffn_up.weight{4096, 14336, 1, 1}, ffn_norm-22{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:            ffn_swiglu-22 = (f32)     SWIGLU(ffn_gate-22{14336, 6, 1, 1}, ffn_up-22{14336, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:               ffn_out-22 = (f32)    MUL_MAT(blk.22.ffn_down.weight{14336, 4096, 1, 1}, ffn_swiglu-22{14336, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                 l_out-22 = (f32)        ADD(ffn_out-22{4096, 6, 1, 1}, ffn_inp-22{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  norm-23 = (f32)   RMS_NORM(l_out-22{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:             attn_norm-23 = (f32)        MUL(norm-23{4096, 6, 1, 1}, blk.23.attn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  Qcur-23 = (f32)    MUL_MAT(blk.23.attn_q.weight{4096, 4096, 1, 1}, attn_norm-23{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:       Qcur-23 (reshaped) = (f32)    RESHAPE(Qcur-23{4096, 6, 1, 1}, }) = {128, 32, 6, 1}
+ggml_debug:                  Qcur-23 = (f32)       ROPE(Qcur-23 (reshaped){128, 32, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 32, 6, 1}
+ggml_debug:                  Kcur-23 = (f32)    MUL_MAT(blk.23.attn_k.weight{4096, 1024, 1, 1}, attn_norm-23{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:       Kcur-23 (reshaped) = (f32)    RESHAPE(Kcur-23{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:                  Kcur-23 = (f32)       ROPE(Kcur-23 (reshaped){128, 8, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 8, 6, 1}
+ggml_debug:                  Vcur-23 = (f32)    MUL_MAT(blk.23.attn_v.weight{4096, 1024, 1, 1}, attn_norm-23{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:                  Vcur-23 = (f32)    RESHAPE(Vcur-23{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:           Kcur-23 (view) = (f32)       VIEW(Kcur-23{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:       cache_k_l23 (view) = (f16)   SET_ROWS(Kcur-23 (view){1024, 6, 1, 1}, leaf_8{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:           Vcur-23 (view) = (f32)       VIEW(Vcur-23{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:       cache_v_l23 (view) = (f16)   SET_ROWS(Vcur-23 (view){1024, 6, 1, 1}, leaf_10{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:           Qcur-23 (view) = (f32)       VIEW(Qcur-23{128, 32, 6, 1}, }) = {128, 32, 6, 1}
+ggml_debug: Qcur-23 (view) (permuted) = (f32)    PERMUTE(Qcur-23 (view){128, 32, 6, 1}, }) = {128, 6, 32, 1}
+ggml_debug:       cache_k_l23 (view) = (f16)       VIEW(cache_k_l23{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_k_l23 (view) (permuted) = (f16)    PERMUTE(cache_k_l23 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:       cache_v_l23 (view) = (f16)       VIEW(cache_v_l23{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_v_l23 (view) (permuted) = (f16)    PERMUTE(cache_v_l23 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:             __fattn__-23 = (f32) FLASH_ATTN_EXT(Qcur-23 (view) (permuted){128, 6, 32, 1}, cache_k_l23 (view) (permuted){128, 256, 8, 1}}) = {128, 32, 6, 1}
+ggml_debug:               kqv_out-23 = (f32)    RESHAPE(__fattn__-23{128, 32, 6, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              attn_out-23 = (f32)    MUL_MAT(blk.23.attn_output.weight{4096, 4096, 1, 1}, kqv_out-23{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:               ffn_inp-23 = (f32)        ADD(attn_out-23{4096, 6, 1, 1}, l_out-22{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  norm-23 = (f32)   RMS_NORM(ffn_inp-23{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              ffn_norm-23 = (f32)        MUL(norm-23{4096, 6, 1, 1}, blk.23.ffn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:              ffn_gate-23 = (f32)    MUL_MAT(blk.23.ffn_gate.weight{4096, 14336, 1, 1}, ffn_norm-23{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:                ffn_up-23 = (f32)    MUL_MAT(blk.23.ffn_up.weight{4096, 14336, 1, 1}, ffn_norm-23{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:            ffn_swiglu-23 = (f32)     SWIGLU(ffn_gate-23{14336, 6, 1, 1}, ffn_up-23{14336, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:               ffn_out-23 = (f32)    MUL_MAT(blk.23.ffn_down.weight{14336, 4096, 1, 1}, ffn_swiglu-23{14336, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                 l_out-23 = (f32)        ADD(ffn_out-23{4096, 6, 1, 1}, ffn_inp-23{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  norm-24 = (f32)   RMS_NORM(l_out-23{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:             attn_norm-24 = (f32)        MUL(norm-24{4096, 6, 1, 1}, blk.24.attn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  Qcur-24 = (f32)    MUL_MAT(blk.24.attn_q.weight{4096, 4096, 1, 1}, attn_norm-24{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:       Qcur-24 (reshaped) = (f32)    RESHAPE(Qcur-24{4096, 6, 1, 1}, }) = {128, 32, 6, 1}
+ggml_debug:                  Qcur-24 = (f32)       ROPE(Qcur-24 (reshaped){128, 32, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 32, 6, 1}
+ggml_debug:                  Kcur-24 = (f32)    MUL_MAT(blk.24.attn_k.weight{4096, 1024, 1, 1}, attn_norm-24{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:       Kcur-24 (reshaped) = (f32)    RESHAPE(Kcur-24{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:                  Kcur-24 = (f32)       ROPE(Kcur-24 (reshaped){128, 8, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 8, 6, 1}
+ggml_debug:                  Vcur-24 = (f32)    MUL_MAT(blk.24.attn_v.weight{4096, 1024, 1, 1}, attn_norm-24{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:                  Vcur-24 = (f32)    RESHAPE(Vcur-24{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:           Kcur-24 (view) = (f32)       VIEW(Kcur-24{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:       cache_k_l24 (view) = (f16)   SET_ROWS(Kcur-24 (view){1024, 6, 1, 1}, leaf_8{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:           Vcur-24 (view) = (f32)       VIEW(Vcur-24{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:       cache_v_l24 (view) = (f16)   SET_ROWS(Vcur-24 (view){1024, 6, 1, 1}, leaf_10{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:           Qcur-24 (view) = (f32)       VIEW(Qcur-24{128, 32, 6, 1}, }) = {128, 32, 6, 1}
+ggml_debug: Qcur-24 (view) (permuted) = (f32)    PERMUTE(Qcur-24 (view){128, 32, 6, 1}, }) = {128, 6, 32, 1}
+ggml_debug:       cache_k_l24 (view) = (f16)       VIEW(cache_k_l24{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_k_l24 (view) (permuted) = (f16)    PERMUTE(cache_k_l24 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:       cache_v_l24 (view) = (f16)       VIEW(cache_v_l24{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_v_l24 (view) (permuted) = (f16)    PERMUTE(cache_v_l24 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:             __fattn__-24 = (f32) FLASH_ATTN_EXT(Qcur-24 (view) (permuted){128, 6, 32, 1}, cache_k_l24 (view) (permuted){128, 256, 8, 1}}) = {128, 32, 6, 1}
+ggml_debug:               kqv_out-24 = (f32)    RESHAPE(__fattn__-24{128, 32, 6, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              attn_out-24 = (f32)    MUL_MAT(blk.24.attn_output.weight{4096, 4096, 1, 1}, kqv_out-24{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:               ffn_inp-24 = (f32)        ADD(attn_out-24{4096, 6, 1, 1}, l_out-23{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  norm-24 = (f32)   RMS_NORM(ffn_inp-24{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              ffn_norm-24 = (f32)        MUL(norm-24{4096, 6, 1, 1}, blk.24.ffn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:              ffn_gate-24 = (f32)    MUL_MAT(blk.24.ffn_gate.weight{4096, 14336, 1, 1}, ffn_norm-24{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:                ffn_up-24 = (f32)    MUL_MAT(blk.24.ffn_up.weight{4096, 14336, 1, 1}, ffn_norm-24{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:            ffn_swiglu-24 = (f32)     SWIGLU(ffn_gate-24{14336, 6, 1, 1}, ffn_up-24{14336, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:               ffn_out-24 = (f32)    MUL_MAT(blk.24.ffn_down.weight{14336, 4096, 1, 1}, ffn_swiglu-24{14336, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                 l_out-24 = (f32)        ADD(ffn_out-24{4096, 6, 1, 1}, ffn_inp-24{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  norm-25 = (f32)   RMS_NORM(l_out-24{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:             attn_norm-25 = (f32)        MUL(norm-25{4096, 6, 1, 1}, blk.25.attn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  Qcur-25 = (f32)    MUL_MAT(blk.25.attn_q.weight{4096, 4096, 1, 1}, attn_norm-25{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:       Qcur-25 (reshaped) = (f32)    RESHAPE(Qcur-25{4096, 6, 1, 1}, }) = {128, 32, 6, 1}
+ggml_debug:                  Qcur-25 = (f32)       ROPE(Qcur-25 (reshaped){128, 32, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 32, 6, 1}
+ggml_debug:                  Kcur-25 = (f32)    MUL_MAT(blk.25.attn_k.weight{4096, 1024, 1, 1}, attn_norm-25{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:       Kcur-25 (reshaped) = (f32)    RESHAPE(Kcur-25{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:                  Kcur-25 = (f32)       ROPE(Kcur-25 (reshaped){128, 8, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 8, 6, 1}
+ggml_debug:                  Vcur-25 = (f32)    MUL_MAT(blk.25.attn_v.weight{4096, 1024, 1, 1}, attn_norm-25{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:                  Vcur-25 = (f32)    RESHAPE(Vcur-25{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:           Kcur-25 (view) = (f32)       VIEW(Kcur-25{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:       cache_k_l25 (view) = (f16)   SET_ROWS(Kcur-25 (view){1024, 6, 1, 1}, leaf_8{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:           Vcur-25 (view) = (f32)       VIEW(Vcur-25{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:       cache_v_l25 (view) = (f16)   SET_ROWS(Vcur-25 (view){1024, 6, 1, 1}, leaf_10{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:           Qcur-25 (view) = (f32)       VIEW(Qcur-25{128, 32, 6, 1}, }) = {128, 32, 6, 1}
+ggml_debug: Qcur-25 (view) (permuted) = (f32)    PERMUTE(Qcur-25 (view){128, 32, 6, 1}, }) = {128, 6, 32, 1}
+ggml_debug:       cache_k_l25 (view) = (f16)       VIEW(cache_k_l25{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_k_l25 (view) (permuted) = (f16)    PERMUTE(cache_k_l25 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:       cache_v_l25 (view) = (f16)       VIEW(cache_v_l25{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_v_l25 (view) (permuted) = (f16)    PERMUTE(cache_v_l25 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:             __fattn__-25 = (f32) FLASH_ATTN_EXT(Qcur-25 (view) (permuted){128, 6, 32, 1}, cache_k_l25 (view) (permuted){128, 256, 8, 1}}) = {128, 32, 6, 1}
+ggml_debug:               kqv_out-25 = (f32)    RESHAPE(__fattn__-25{128, 32, 6, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              attn_out-25 = (f32)    MUL_MAT(blk.25.attn_output.weight{4096, 4096, 1, 1}, kqv_out-25{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:               ffn_inp-25 = (f32)        ADD(attn_out-25{4096, 6, 1, 1}, l_out-24{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  norm-25 = (f32)   RMS_NORM(ffn_inp-25{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              ffn_norm-25 = (f32)        MUL(norm-25{4096, 6, 1, 1}, blk.25.ffn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:              ffn_gate-25 = (f32)    MUL_MAT(blk.25.ffn_gate.weight{4096, 14336, 1, 1}, ffn_norm-25{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:                ffn_up-25 = (f32)    MUL_MAT(blk.25.ffn_up.weight{4096, 14336, 1, 1}, ffn_norm-25{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:            ffn_swiglu-25 = (f32)     SWIGLU(ffn_gate-25{14336, 6, 1, 1}, ffn_up-25{14336, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:               ffn_out-25 = (f32)    MUL_MAT(blk.25.ffn_down.weight{14336, 4096, 1, 1}, ffn_swiglu-25{14336, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                 l_out-25 = (f32)        ADD(ffn_out-25{4096, 6, 1, 1}, ffn_inp-25{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  norm-26 = (f32)   RMS_NORM(l_out-25{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:             attn_norm-26 = (f32)        MUL(norm-26{4096, 6, 1, 1}, blk.26.attn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  Qcur-26 = (f32)    MUL_MAT(blk.26.attn_q.weight{4096, 4096, 1, 1}, attn_norm-26{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:       Qcur-26 (reshaped) = (f32)    RESHAPE(Qcur-26{4096, 6, 1, 1}, }) = {128, 32, 6, 1}
+ggml_debug:                  Qcur-26 = (f32)       ROPE(Qcur-26 (reshaped){128, 32, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 32, 6, 1}
+ggml_debug:                  Kcur-26 = (f32)    MUL_MAT(blk.26.attn_k.weight{4096, 1024, 1, 1}, attn_norm-26{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:       Kcur-26 (reshaped) = (f32)    RESHAPE(Kcur-26{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:                  Kcur-26 = (f32)       ROPE(Kcur-26 (reshaped){128, 8, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 8, 6, 1}
+ggml_debug:                  Vcur-26 = (f32)    MUL_MAT(blk.26.attn_v.weight{4096, 1024, 1, 1}, attn_norm-26{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:                  Vcur-26 = (f32)    RESHAPE(Vcur-26{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:           Kcur-26 (view) = (f32)       VIEW(Kcur-26{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:       cache_k_l26 (view) = (f16)   SET_ROWS(Kcur-26 (view){1024, 6, 1, 1}, leaf_8{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:           Vcur-26 (view) = (f32)       VIEW(Vcur-26{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:       cache_v_l26 (view) = (f16)   SET_ROWS(Vcur-26 (view){1024, 6, 1, 1}, leaf_10{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:           Qcur-26 (view) = (f32)       VIEW(Qcur-26{128, 32, 6, 1}, }) = {128, 32, 6, 1}
+ggml_debug: Qcur-26 (view) (permuted) = (f32)    PERMUTE(Qcur-26 (view){128, 32, 6, 1}, }) = {128, 6, 32, 1}
+ggml_debug:       cache_k_l26 (view) = (f16)       VIEW(cache_k_l26{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_k_l26 (view) (permuted) = (f16)    PERMUTE(cache_k_l26 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:       cache_v_l26 (view) = (f16)       VIEW(cache_v_l26{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_v_l26 (view) (permuted) = (f16)    PERMUTE(cache_v_l26 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:             __fattn__-26 = (f32) FLASH_ATTN_EXT(Qcur-26 (view) (permuted){128, 6, 32, 1}, cache_k_l26 (view) (permuted){128, 256, 8, 1}}) = {128, 32, 6, 1}
+ggml_debug:               kqv_out-26 = (f32)    RESHAPE(__fattn__-26{128, 32, 6, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              attn_out-26 = (f32)    MUL_MAT(blk.26.attn_output.weight{4096, 4096, 1, 1}, kqv_out-26{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:               ffn_inp-26 = (f32)        ADD(attn_out-26{4096, 6, 1, 1}, l_out-25{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  norm-26 = (f32)   RMS_NORM(ffn_inp-26{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              ffn_norm-26 = (f32)        MUL(norm-26{4096, 6, 1, 1}, blk.26.ffn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:              ffn_gate-26 = (f32)    MUL_MAT(blk.26.ffn_gate.weight{4096, 14336, 1, 1}, ffn_norm-26{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:                ffn_up-26 = (f32)    MUL_MAT(blk.26.ffn_up.weight{4096, 14336, 1, 1}, ffn_norm-26{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:            ffn_swiglu-26 = (f32)     SWIGLU(ffn_gate-26{14336, 6, 1, 1}, ffn_up-26{14336, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:               ffn_out-26 = (f32)    MUL_MAT(blk.26.ffn_down.weight{14336, 4096, 1, 1}, ffn_swiglu-26{14336, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                 l_out-26 = (f32)        ADD(ffn_out-26{4096, 6, 1, 1}, ffn_inp-26{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  norm-27 = (f32)   RMS_NORM(l_out-26{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:             attn_norm-27 = (f32)        MUL(norm-27{4096, 6, 1, 1}, blk.27.attn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  Qcur-27 = (f32)    MUL_MAT(blk.27.attn_q.weight{4096, 4096, 1, 1}, attn_norm-27{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:       Qcur-27 (reshaped) = (f32)    RESHAPE(Qcur-27{4096, 6, 1, 1}, }) = {128, 32, 6, 1}
+ggml_debug:                  Qcur-27 = (f32)       ROPE(Qcur-27 (reshaped){128, 32, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 32, 6, 1}
+ggml_debug:                  Kcur-27 = (f32)    MUL_MAT(blk.27.attn_k.weight{4096, 1024, 1, 1}, attn_norm-27{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:       Kcur-27 (reshaped) = (f32)    RESHAPE(Kcur-27{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:                  Kcur-27 = (f32)       ROPE(Kcur-27 (reshaped){128, 8, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 8, 6, 1}
+ggml_debug:                  Vcur-27 = (f32)    MUL_MAT(blk.27.attn_v.weight{4096, 1024, 1, 1}, attn_norm-27{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:                  Vcur-27 = (f32)    RESHAPE(Vcur-27{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:           Kcur-27 (view) = (f32)       VIEW(Kcur-27{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:       cache_k_l27 (view) = (f16)   SET_ROWS(Kcur-27 (view){1024, 6, 1, 1}, leaf_8{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:           Vcur-27 (view) = (f32)       VIEW(Vcur-27{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:       cache_v_l27 (view) = (f16)   SET_ROWS(Vcur-27 (view){1024, 6, 1, 1}, leaf_10{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:           Qcur-27 (view) = (f32)       VIEW(Qcur-27{128, 32, 6, 1}, }) = {128, 32, 6, 1}
+ggml_debug: Qcur-27 (view) (permuted) = (f32)    PERMUTE(Qcur-27 (view){128, 32, 6, 1}, }) = {128, 6, 32, 1}
+ggml_debug:       cache_k_l27 (view) = (f16)       VIEW(cache_k_l27{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_k_l27 (view) (permuted) = (f16)    PERMUTE(cache_k_l27 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:       cache_v_l27 (view) = (f16)       VIEW(cache_v_l27{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_v_l27 (view) (permuted) = (f16)    PERMUTE(cache_v_l27 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:             __fattn__-27 = (f32) FLASH_ATTN_EXT(Qcur-27 (view) (permuted){128, 6, 32, 1}, cache_k_l27 (view) (permuted){128, 256, 8, 1}}) = {128, 32, 6, 1}
+ggml_debug:               kqv_out-27 = (f32)    RESHAPE(__fattn__-27{128, 32, 6, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              attn_out-27 = (f32)    MUL_MAT(blk.27.attn_output.weight{4096, 4096, 1, 1}, kqv_out-27{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:               ffn_inp-27 = (f32)        ADD(attn_out-27{4096, 6, 1, 1}, l_out-26{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  norm-27 = (f32)   RMS_NORM(ffn_inp-27{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              ffn_norm-27 = (f32)        MUL(norm-27{4096, 6, 1, 1}, blk.27.ffn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:              ffn_gate-27 = (f32)    MUL_MAT(blk.27.ffn_gate.weight{4096, 14336, 1, 1}, ffn_norm-27{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:                ffn_up-27 = (f32)    MUL_MAT(blk.27.ffn_up.weight{4096, 14336, 1, 1}, ffn_norm-27{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:            ffn_swiglu-27 = (f32)     SWIGLU(ffn_gate-27{14336, 6, 1, 1}, ffn_up-27{14336, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:               ffn_out-27 = (f32)    MUL_MAT(blk.27.ffn_down.weight{14336, 4096, 1, 1}, ffn_swiglu-27{14336, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                 l_out-27 = (f32)        ADD(ffn_out-27{4096, 6, 1, 1}, ffn_inp-27{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  norm-28 = (f32)   RMS_NORM(l_out-27{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:             attn_norm-28 = (f32)        MUL(norm-28{4096, 6, 1, 1}, blk.28.attn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  Qcur-28 = (f32)    MUL_MAT(blk.28.attn_q.weight{4096, 4096, 1, 1}, attn_norm-28{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:       Qcur-28 (reshaped) = (f32)    RESHAPE(Qcur-28{4096, 6, 1, 1}, }) = {128, 32, 6, 1}
+ggml_debug:                  Qcur-28 = (f32)       ROPE(Qcur-28 (reshaped){128, 32, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 32, 6, 1}
+ggml_debug:                  Kcur-28 = (f32)    MUL_MAT(blk.28.attn_k.weight{4096, 1024, 1, 1}, attn_norm-28{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:       Kcur-28 (reshaped) = (f32)    RESHAPE(Kcur-28{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:                  Kcur-28 = (f32)       ROPE(Kcur-28 (reshaped){128, 8, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 8, 6, 1}
+ggml_debug:                  Vcur-28 = (f32)    MUL_MAT(blk.28.attn_v.weight{4096, 1024, 1, 1}, attn_norm-28{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:                  Vcur-28 = (f32)    RESHAPE(Vcur-28{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:           Kcur-28 (view) = (f32)       VIEW(Kcur-28{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:       cache_k_l28 (view) = (f16)   SET_ROWS(Kcur-28 (view){1024, 6, 1, 1}, leaf_8{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:           Vcur-28 (view) = (f32)       VIEW(Vcur-28{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:       cache_v_l28 (view) = (f16)   SET_ROWS(Vcur-28 (view){1024, 6, 1, 1}, leaf_10{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:           Qcur-28 (view) = (f32)       VIEW(Qcur-28{128, 32, 6, 1}, }) = {128, 32, 6, 1}
+ggml_debug: Qcur-28 (view) (permuted) = (f32)    PERMUTE(Qcur-28 (view){128, 32, 6, 1}, }) = {128, 6, 32, 1}
+ggml_debug:       cache_k_l28 (view) = (f16)       VIEW(cache_k_l28{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_k_l28 (view) (permuted) = (f16)    PERMUTE(cache_k_l28 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:       cache_v_l28 (view) = (f16)       VIEW(cache_v_l28{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_v_l28 (view) (permuted) = (f16)    PERMUTE(cache_v_l28 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:             __fattn__-28 = (f32) FLASH_ATTN_EXT(Qcur-28 (view) (permuted){128, 6, 32, 1}, cache_k_l28 (view) (permuted){128, 256, 8, 1}}) = {128, 32, 6, 1}
+ggml_debug:               kqv_out-28 = (f32)    RESHAPE(__fattn__-28{128, 32, 6, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              attn_out-28 = (f32)    MUL_MAT(blk.28.attn_output.weight{4096, 4096, 1, 1}, kqv_out-28{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:               ffn_inp-28 = (f32)        ADD(attn_out-28{4096, 6, 1, 1}, l_out-27{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  norm-28 = (f32)   RMS_NORM(ffn_inp-28{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              ffn_norm-28 = (f32)        MUL(norm-28{4096, 6, 1, 1}, blk.28.ffn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:              ffn_gate-28 = (f32)    MUL_MAT(blk.28.ffn_gate.weight{4096, 14336, 1, 1}, ffn_norm-28{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:                ffn_up-28 = (f32)    MUL_MAT(blk.28.ffn_up.weight{4096, 14336, 1, 1}, ffn_norm-28{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:            ffn_swiglu-28 = (f32)     SWIGLU(ffn_gate-28{14336, 6, 1, 1}, ffn_up-28{14336, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:               ffn_out-28 = (f32)    MUL_MAT(blk.28.ffn_down.weight{14336, 4096, 1, 1}, ffn_swiglu-28{14336, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                 l_out-28 = (f32)        ADD(ffn_out-28{4096, 6, 1, 1}, ffn_inp-28{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  norm-29 = (f32)   RMS_NORM(l_out-28{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:             attn_norm-29 = (f32)        MUL(norm-29{4096, 6, 1, 1}, blk.29.attn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  Qcur-29 = (f32)    MUL_MAT(blk.29.attn_q.weight{4096, 4096, 1, 1}, attn_norm-29{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:       Qcur-29 (reshaped) = (f32)    RESHAPE(Qcur-29{4096, 6, 1, 1}, }) = {128, 32, 6, 1}
+ggml_debug:                  Qcur-29 = (f32)       ROPE(Qcur-29 (reshaped){128, 32, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 32, 6, 1}
+ggml_debug:                  Kcur-29 = (f32)    MUL_MAT(blk.29.attn_k.weight{4096, 1024, 1, 1}, attn_norm-29{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:       Kcur-29 (reshaped) = (f32)    RESHAPE(Kcur-29{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:                  Kcur-29 = (f32)       ROPE(Kcur-29 (reshaped){128, 8, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 8, 6, 1}
+ggml_debug:                  Vcur-29 = (f32)    MUL_MAT(blk.29.attn_v.weight{4096, 1024, 1, 1}, attn_norm-29{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:                  Vcur-29 = (f32)    RESHAPE(Vcur-29{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:           Kcur-29 (view) = (f32)       VIEW(Kcur-29{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:       cache_k_l29 (view) = (f16)   SET_ROWS(Kcur-29 (view){1024, 6, 1, 1}, leaf_8{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:           Vcur-29 (view) = (f32)       VIEW(Vcur-29{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:       cache_v_l29 (view) = (f16)   SET_ROWS(Vcur-29 (view){1024, 6, 1, 1}, leaf_10{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:           Qcur-29 (view) = (f32)       VIEW(Qcur-29{128, 32, 6, 1}, }) = {128, 32, 6, 1}
+ggml_debug: Qcur-29 (view) (permuted) = (f32)    PERMUTE(Qcur-29 (view){128, 32, 6, 1}, }) = {128, 6, 32, 1}
+ggml_debug:       cache_k_l29 (view) = (f16)       VIEW(cache_k_l29{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_k_l29 (view) (permuted) = (f16)    PERMUTE(cache_k_l29 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:       cache_v_l29 (view) = (f16)       VIEW(cache_v_l29{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_v_l29 (view) (permuted) = (f16)    PERMUTE(cache_v_l29 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:             __fattn__-29 = (f32) FLASH_ATTN_EXT(Qcur-29 (view) (permuted){128, 6, 32, 1}, cache_k_l29 (view) (permuted){128, 256, 8, 1}}) = {128, 32, 6, 1}
+ggml_debug:               kqv_out-29 = (f32)    RESHAPE(__fattn__-29{128, 32, 6, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              attn_out-29 = (f32)    MUL_MAT(blk.29.attn_output.weight{4096, 4096, 1, 1}, kqv_out-29{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:               ffn_inp-29 = (f32)        ADD(attn_out-29{4096, 6, 1, 1}, l_out-28{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  norm-29 = (f32)   RMS_NORM(ffn_inp-29{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              ffn_norm-29 = (f32)        MUL(norm-29{4096, 6, 1, 1}, blk.29.ffn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:              ffn_gate-29 = (f32)    MUL_MAT(blk.29.ffn_gate.weight{4096, 14336, 1, 1}, ffn_norm-29{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:                ffn_up-29 = (f32)    MUL_MAT(blk.29.ffn_up.weight{4096, 14336, 1, 1}, ffn_norm-29{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:            ffn_swiglu-29 = (f32)     SWIGLU(ffn_gate-29{14336, 6, 1, 1}, ffn_up-29{14336, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:               ffn_out-29 = (f32)    MUL_MAT(blk.29.ffn_down.weight{14336, 4096, 1, 1}, ffn_swiglu-29{14336, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                 l_out-29 = (f32)        ADD(ffn_out-29{4096, 6, 1, 1}, ffn_inp-29{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  norm-30 = (f32)   RMS_NORM(l_out-29{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:             attn_norm-30 = (f32)        MUL(norm-30{4096, 6, 1, 1}, blk.30.attn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  Qcur-30 = (f32)    MUL_MAT(blk.30.attn_q.weight{4096, 4096, 1, 1}, attn_norm-30{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:       Qcur-30 (reshaped) = (f32)    RESHAPE(Qcur-30{4096, 6, 1, 1}, }) = {128, 32, 6, 1}
+ggml_debug:                  Qcur-30 = (f32)       ROPE(Qcur-30 (reshaped){128, 32, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 32, 6, 1}
+ggml_debug:                  Kcur-30 = (f32)    MUL_MAT(blk.30.attn_k.weight{4096, 1024, 1, 1}, attn_norm-30{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:       Kcur-30 (reshaped) = (f32)    RESHAPE(Kcur-30{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:                  Kcur-30 = (f32)       ROPE(Kcur-30 (reshaped){128, 8, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 8, 6, 1}
+ggml_debug:                  Vcur-30 = (f32)    MUL_MAT(blk.30.attn_v.weight{4096, 1024, 1, 1}, attn_norm-30{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:                  Vcur-30 = (f32)    RESHAPE(Vcur-30{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:           Kcur-30 (view) = (f32)       VIEW(Kcur-30{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:       cache_k_l30 (view) = (f16)   SET_ROWS(Kcur-30 (view){1024, 6, 1, 1}, leaf_8{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:           Vcur-30 (view) = (f32)       VIEW(Vcur-30{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:       cache_v_l30 (view) = (f16)   SET_ROWS(Vcur-30 (view){1024, 6, 1, 1}, leaf_10{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:           Qcur-30 (view) = (f32)       VIEW(Qcur-30{128, 32, 6, 1}, }) = {128, 32, 6, 1}
+ggml_debug: Qcur-30 (view) (permuted) = (f32)    PERMUTE(Qcur-30 (view){128, 32, 6, 1}, }) = {128, 6, 32, 1}
+ggml_debug:       cache_k_l30 (view) = (f16)       VIEW(cache_k_l30{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_k_l30 (view) (permuted) = (f16)    PERMUTE(cache_k_l30 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:       cache_v_l30 (view) = (f16)       VIEW(cache_v_l30{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_v_l30 (view) (permuted) = (f16)    PERMUTE(cache_v_l30 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:             __fattn__-30 = (f32) FLASH_ATTN_EXT(Qcur-30 (view) (permuted){128, 6, 32, 1}, cache_k_l30 (view) (permuted){128, 256, 8, 1}}) = {128, 32, 6, 1}
+ggml_debug:               kqv_out-30 = (f32)    RESHAPE(__fattn__-30{128, 32, 6, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              attn_out-30 = (f32)    MUL_MAT(blk.30.attn_output.weight{4096, 4096, 1, 1}, kqv_out-30{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:               ffn_inp-30 = (f32)        ADD(attn_out-30{4096, 6, 1, 1}, l_out-29{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  norm-30 = (f32)   RMS_NORM(ffn_inp-30{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              ffn_norm-30 = (f32)        MUL(norm-30{4096, 6, 1, 1}, blk.30.ffn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:              ffn_gate-30 = (f32)    MUL_MAT(blk.30.ffn_gate.weight{4096, 14336, 1, 1}, ffn_norm-30{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:                ffn_up-30 = (f32)    MUL_MAT(blk.30.ffn_up.weight{4096, 14336, 1, 1}, ffn_norm-30{4096, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:            ffn_swiglu-30 = (f32)     SWIGLU(ffn_gate-30{14336, 6, 1, 1}, ffn_up-30{14336, 6, 1, 1}}) = {14336, 6, 1, 1}
+ggml_debug:               ffn_out-30 = (f32)    MUL_MAT(blk.30.ffn_down.weight{14336, 4096, 1, 1}, ffn_swiglu-30{14336, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                 l_out-30 = (f32)        ADD(ffn_out-30{4096, 6, 1, 1}, ffn_inp-30{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  norm-31 = (f32)   RMS_NORM(l_out-30{4096, 6, 1, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:             attn_norm-31 = (f32)        MUL(norm-31{4096, 6, 1, 1}, blk.31.attn_norm.weight{4096, 1, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                  Qcur-31 = (f32)    MUL_MAT(blk.31.attn_q.weight{4096, 4096, 1, 1}, attn_norm-31{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:       Qcur-31 (reshaped) = (f32)    RESHAPE(Qcur-31{4096, 6, 1, 1}, }) = {128, 32, 6, 1}
+ggml_debug:                  Qcur-31 = (f32)       ROPE(Qcur-31 (reshaped){128, 32, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 32, 6, 1}
+ggml_debug:                  Kcur-31 = (f32)    MUL_MAT(blk.31.attn_k.weight{4096, 1024, 1, 1}, attn_norm-31{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:       Kcur-31 (reshaped) = (f32)    RESHAPE(Kcur-31{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:                  Kcur-31 = (f32)       ROPE(Kcur-31 (reshaped){128, 8, 6, 1}, leaf_4{6, 1, 1, 1}}) = {128, 8, 6, 1}
+ggml_debug:                  Vcur-31 = (f32)    MUL_MAT(blk.31.attn_v.weight{4096, 1024, 1, 1}, attn_norm-31{4096, 6, 1, 1}}) = {1024, 6, 1, 1}
+ggml_debug:                  Vcur-31 = (f32)    RESHAPE(Vcur-31{1024, 6, 1, 1}, }) = {128, 8, 6, 1}
+ggml_debug:           Kcur-31 (view) = (f32)       VIEW(Kcur-31{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:       cache_k_l31 (view) = (f16)   SET_ROWS(Kcur-31 (view){1024, 6, 1, 1}, leaf_8{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:           Vcur-31 (view) = (f32)       VIEW(Vcur-31{128, 8, 6, 1}, }) = {1024, 6, 1, 1}
+ggml_debug:       cache_v_l31 (view) = (f16)   SET_ROWS(Vcur-31 (view){1024, 6, 1, 1}, leaf_10{6, 1, 1, 1}}) = {1024, 4096, 1, 1}
+ggml_debug:           Qcur-31 (view) = (f32)       VIEW(Qcur-31{128, 32, 6, 1}, }) = {128, 32, 6, 1}
+ggml_debug: Qcur-31 (view) (permuted) = (f32)    PERMUTE(Qcur-31 (view){128, 32, 6, 1}, }) = {128, 6, 32, 1}
+ggml_debug:       cache_k_l31 (view) = (f16)       VIEW(cache_k_l31{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_k_l31 (view) (permuted) = (f16)    PERMUTE(cache_k_l31 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:       cache_v_l31 (view) = (f16)       VIEW(cache_v_l31{1024, 4096, 1, 1}, }) = {128, 8, 256, 1}
+ggml_debug: cache_v_l31 (view) (permuted) = (f16)    PERMUTE(cache_v_l31 (view){128, 8, 256, 1}, }) = {128, 256, 8, 1}
+ggml_debug:             __fattn__-31 = (f32) FLASH_ATTN_EXT(Qcur-31 (view) (permuted){128, 6, 32, 1}, cache_k_l31 (view) (permuted){128, 256, 8, 1}}) = {128, 32, 6, 1}
+ggml_debug:               kqv_out-31 = (f32)    RESHAPE(__fattn__-31{128, 32, 6, 1}, }) = {4096, 6, 1, 1}
+ggml_debug:              attn_out-31 = (f32)    MUL_MAT(blk.31.attn_output.weight{4096, 4096, 1, 1}, kqv_out-31{4096, 6, 1, 1}}) = {4096, 6, 1, 1}
+ggml_debug:                 node_986 = (f32)   GET_ROWS(attn_out-31{4096, 6, 1, 1}, leaf_358{1, 1, 1, 1}}) = {4096, 1, 1, 1}
+ggml_debug:                 node_987 = (f32)   GET_ROWS(l_out-30{4096, 6, 1, 1}, leaf_358{1, 1, 1, 1}}) = {4096, 1, 1, 1}
+ggml_debug:               ffn_inp-31 = (f32)        ADD(node_986{4096, 1, 1, 1}, node_987{4096, 1, 1, 1}}) = {4096, 1, 1, 1}
+ggml_debug:                  norm-31 = (f32)   RMS_NORM(ffn_inp-31{4096, 1, 1, 1}, }) = {4096, 1, 1, 1}
+ggml_debug:              ffn_norm-31 = (f32)        MUL(norm-31{4096, 1, 1, 1}, blk.31.ffn_norm.weight{4096, 1, 1, 1}}) = {4096, 1, 1, 1}
+ggml_debug:              ffn_gate-31 = (f32)    MUL_MAT(blk.31.ffn_gate.weight{4096, 14336, 1, 1}, ffn_norm-31{4096, 1, 1, 1}}) = {14336, 1, 1, 1}
+ggml_debug:                ffn_up-31 = (f32)    MUL_MAT(blk.31.ffn_up.weight{4096, 14336, 1, 1}, ffn_norm-31{4096, 1, 1, 1}}) = {14336, 1, 1, 1}
+ggml_debug:            ffn_swiglu-31 = (f32)     SWIGLU(ffn_gate-31{14336, 1, 1, 1}, ffn_up-31{14336, 1, 1, 1}}) = {14336, 1, 1, 1}
+ggml_debug:               ffn_out-31 = (f32)    MUL_MAT(blk.31.ffn_down.weight{14336, 4096, 1, 1}, ffn_swiglu-31{14336, 1, 1, 1}}) = {4096, 1, 1, 1}
+ggml_debug:                 l_out-31 = (f32)        ADD(ffn_out-31{4096, 1, 1, 1}, ffn_inp-31{4096, 1, 1, 1}}) = {4096, 1, 1, 1}
+ggml_debug:                     norm = (f32)   RMS_NORM(l_out-31{4096, 1, 1, 1}, }) = {4096, 1, 1, 1}
+ggml_debug:              result_norm = (f32)        MUL(norm{4096, 1, 1, 1}, output_norm.weight{4096, 1, 1, 1}}) = {4096, 1, 1, 1}
+ggml_debug:            result_output = (f32)    MUL_MAT(output.weight{4096, 128256, 1, 1}, result_norm{4096, 1, 1, 1}}) = {128256, 1, 1, 1}

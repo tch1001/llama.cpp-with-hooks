@@ -174,7 +174,20 @@ struct llama_context {
             int64_t                          ndata_in_loop,
             int64_t                          t_loop_start);
 
+    // hooks (experimental)
+    int32_t hook_add(llama_tensor_hook hook, void * user_data);
+    bool    hook_remove(int32_t id);
+
 private:
+    struct hook_entry {
+        int32_t id;
+        llama_tensor_hook fn;
+        void * user_data;
+    };
+
+    std::vector<hook_entry> hooks;
+    int32_t next_hook_id = 1;
+
     //
     // output
     //
